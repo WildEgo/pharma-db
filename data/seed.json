@@ -1,0 +1,2899 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Steroids",
+      "slug": "steroids",
+      "locales": {
+        "en": "Steroids",
+        "pt": "Esteroides",
+        "es": "Esteroides",
+        "fr": "Stéroïdes"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Peptides",
+      "slug": "peptides",
+      "locales": {
+        "en": "Peptides",
+        "pt": "Peptídeos",
+        "es": "Péptidos",
+        "fr": "Peptides"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Pharmaceuticals/Chemicals",
+      "slug": "pharmaceuticals-chemicals",
+      "locales": {
+        "en": "Pharmaceuticals/Chemicals",
+        "pt": "Farmacêuticos/Químicos",
+        "es": "Farmacéuticos/Químicos",
+        "fr": "Produits pharmaceutiques/Chimiques"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Sarms",
+      "slug": "sarms",
+      "locales": {
+        "en": "SARMs",
+        "pt": "SARMs",
+        "es": "SARMs",
+        "fr": "SARMs"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Testosterone",
+      "slug": "testosterone",
+      "aliases": [
+        "Testosterone",
+        "Test"
+      ],
+      "locales": {
+        "en": "Testosterone",
+        "pt": "Testosterona",
+        "es": "Testosterona",
+        "fr": "Testostérone"
+      }
+    },
+    {
+      "id": 2,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Boldenone",
+      "slug": "boldenone",
+      "aliases": [
+        "Boldenone"
+      ],
+      "locales": {
+        "en": "Boldenone",
+        "pt": "Boldenona",
+        "es": "Boldenona",
+        "fr": "Boldénone"
+      }
+    },
+    {
+      "id": 3,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Estradiol",
+      "slug": "estradiol",
+      "aliases": [
+        "Estradiol",
+        "Oestradiol",
+        "E2"
+      ],
+      "locales": {
+        "en": "Estradiol",
+        "pt": "Estradiol",
+        "es": "Estradiol",
+        "fr": "Estradiol"
+      }
+    },
+    {
+      "id": 4,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Progesterone",
+      "slug": "progesterone",
+      "aliases": [
+        "Progesterone",
+        "P4"
+      ],
+      "locales": {
+        "en": "Progesterone",
+        "pt": "Progesterona",
+        "es": "Progesterona",
+        "fr": "Progestérone"
+      }
+    },
+    {
+      "id": 5,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "T3 (Triiodothyronine)",
+      "slug": "t3-triiodothyronine",
+      "aliases": [
+        "T3",
+        "Triiodothyronine",
+        "Cytomel",
+        "Liothyronine"
+      ],
+      "locales": {
+        "en": "T3 (Triiodothyronine)",
+        "pt": "T3 (Tri-iodotironina)",
+        "es": "T3 (Triyodotironina)",
+        "fr": "T3 (Triiodothyronine)"
+      }
+    },
+    {
+      "id": 6,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Trenbolone",
+      "slug": "trenbolone",
+      "aliases": [
+        "Trenbolone",
+        "Tren"
+      ],
+      "locales": {
+        "en": "Trenbolone",
+        "pt": "Trembolona",
+        "es": "Trembolona",
+        "fr": "Trenbolone"
+      }
+    },
+    {
+      "id": 7,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Trestolone Acetate (MENT)",
+      "slug": "trestolone-acetate-ment",
+      "aliases": [
+        "MENT",
+        "Trestolone",
+        "Trestolone Acetate"
+      ],
+      "locales": {
+        "en": "Trestolone Acetate (MENT)",
+        "pt": "Acetato de Trestolona (MENT)",
+        "es": "Acetato de Trestolona (MENT)",
+        "fr": "Acétate de Trestolone (MENT)"
+      }
+    },
+    {
+      "id": 8,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Masteron",
+      "slug": "masteron",
+      "aliases": [
+        "Masteron",
+        "Drostanolone",
+        "Masto"
+      ],
+      "locales": {
+        "en": "Masteron",
+        "pt": "Masteron",
+        "es": "Masteron",
+        "fr": "Masteron"
+      }
+    },
+    {
+      "id": 9,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Mesterolone (Proviron)",
+      "slug": "mesterolone-proviron",
+      "aliases": [
+        "Proviron",
+        "Mesterolone"
+      ],
+      "locales": {
+        "en": "Mesterolone (Proviron)",
+        "pt": "Mesterolona (Proviron)",
+        "es": "Mesterolona (Proviron)",
+        "fr": "Mestérolone (Proviron)"
+      }
+    },
+    {
+      "id": 10,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Nandrolone (Deca/NPP)",
+      "slug": "nandrolone-deca-npp",
+      "aliases": [
+        "Nandrolone",
+        "Deca",
+        "Deca-Durabolin",
+        "NPP"
+      ],
+      "locales": {
+        "en": "Nandrolone (Deca/NPP)",
+        "pt": "Nandrolona (Deca/NPP)",
+        "es": "Nandrolona (Deca/NPP)",
+        "fr": "Nandrolone (Deca/NPP)"
+      }
+    },
+    {
+      "id": 11,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Boldenone Undecylenate (Equipoise)",
+      "slug": "boldenone-undecylenate-equipoise",
+      "aliases": [
+        "Equipoise",
+        "Boldenone Undecylenate",
+        "EQ"
+      ],
+      "locales": {
+        "en": "Boldenone Undecylenate (Equipoise)",
+        "pt": "Undecilenato de Boldenona (Equipoise)",
+        "es": "Undecilenato de Boldenona (Equipoise)",
+        "fr": "Undécylénate de Boldénone (Equipoise)"
+      }
+    },
+    {
+      "id": 12,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Dihydroboldenone (DHB)",
+      "slug": "dihydroboldenone-dhb",
+      "aliases": [
+        "DHB",
+        "Dihydroboldenone",
+        "1-Testosterone"
+      ],
+      "locales": {
+        "en": "Dihydroboldenone (DHB)",
+        "pt": "Di-hidroboldenona (DHB)",
+        "es": "Dihidroboldenona (DHB)",
+        "fr": "Dihydroboldénone (DHB)"
+      }
+    },
+    {
+      "id": 13,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Primobolan",
+      "slug": "primobolan",
+      "aliases": [
+        "Primobolan",
+        "Methenolone",
+        "Primo"
+      ],
+      "locales": {
+        "en": "Primobolan",
+        "pt": "Primobolan",
+        "es": "Primobolan",
+        "fr": "Primobolan"
+      }
+    },
+    {
+      "id": 14,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Halotestin",
+      "slug": "halotestin",
+      "aliases": [
+        "Halotestin",
+        "Fluoxymesterone",
+        "Halo"
+      ],
+      "locales": {
+        "en": "Halotestin",
+        "pt": "Halotestin",
+        "es": "Halotestin",
+        "fr": "Halotestin"
+      }
+    },
+    {
+      "id": 15,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Anadrol",
+      "slug": "anadrol",
+      "aliases": [
+        "Anadrol",
+        "Oxymetholone",
+        "Anapolon"
+      ],
+      "locales": {
+        "en": "Anadrol",
+        "pt": "Anadrol",
+        "es": "Anadrol",
+        "fr": "Anadrol"
+      }
+    },
+    {
+      "id": 16,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Dianabol",
+      "slug": "dianabol",
+      "aliases": [
+        "Dianabol",
+        "Methandienone",
+        "Methandrostenolone",
+        "Dbol"
+      ],
+      "locales": {
+        "en": "Dianabol",
+        "pt": "Dianabol",
+        "es": "Dianabol",
+        "fr": "Dianabol"
+      }
+    },
+    {
+      "id": 17,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Turinabol",
+      "slug": "turinabol",
+      "aliases": [
+        "Turinabol",
+        "Tbol",
+        "Oral Turinabol",
+        "CDMT"
+      ],
+      "locales": {
+        "en": "Turinabol",
+        "pt": "Turinabol",
+        "es": "Turinabol",
+        "fr": "Turinabol"
+      }
+    },
+    {
+      "id": 18,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Winstrol",
+      "slug": "winstrol",
+      "aliases": [
+        "Winstrol",
+        "Stanozolol",
+        "Winny"
+      ],
+      "locales": {
+        "en": "Winstrol",
+        "pt": "Winstrol",
+        "es": "Winstrol",
+        "fr": "Winstrol"
+      }
+    },
+    {
+      "id": 19,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Anavar",
+      "slug": "anavar",
+      "aliases": [
+        "Anavar",
+        "Oxandrolone"
+      ],
+      "locales": {
+        "en": "Anavar",
+        "pt": "Anavar",
+        "es": "Anavar",
+        "fr": "Anavar"
+      }
+    },
+    {
+      "id": 20,
+      "category_id": 1,
+      "category_name": "Steroids",
+      "category_slug": "steroids",
+      "name": "Superdrol",
+      "slug": "superdrol",
+      "aliases": [
+        "Superdrol",
+        "Methasterone"
+      ],
+      "locales": {
+        "en": "Superdrol",
+        "pt": "Superdrol",
+        "es": "Superdrol",
+        "fr": "Superdrol"
+      }
+    },
+    {
+      "id": 21,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "HCG (100 IU ≈ 0.01 mg / 10 μg)",
+      "slug": "hcg",
+      "aliases": [
+        "HCG",
+        "Human Chorionic Gonadotropin",
+        "Pregnyl"
+      ],
+      "locales": {
+        "en": "HCG (Human Chorionic Gonadotropin)",
+        "pt": "HCG (Gonadotrofina Coriônica Humana)",
+        "es": "HCG (Gonadotropina Coriónica Humana)",
+        "fr": "HCG (Gonadotrophine Chorionique Humaine)"
+      }
+    },
+    {
+      "id": 22,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Human Growth Hormone (HGH) (1mg ≈ 3 IU)",
+      "slug": "hgh",
+      "aliases": [
+        "HGH",
+        "Human Growth Hormone",
+        "Somatropin"
+      ],
+      "locales": {
+        "en": "Human Growth Hormone (HGH)",
+        "pt": "Hormônio do Crescimento Humano (HGH)",
+        "es": "Hormona del Crecimiento Humano (HGH)",
+        "fr": "Hormone de Croissance Humaine (HGH)"
+      }
+    },
+    {
+      "id": 23,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Semaglutide",
+      "slug": "semaglutide",
+      "aliases": [
+        "Semaglutide",
+        "Ozempic",
+        "Wegovy",
+        "Rybelsus"
+      ],
+      "locales": {
+        "en": "Semaglutide",
+        "pt": "Semaglutida",
+        "es": "Semaglutida",
+        "fr": "Sémaglutide"
+      }
+    },
+    {
+      "id": 24,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Tirzepatide (Mounjaro)",
+      "slug": "tirzepatide-mounjaro",
+      "aliases": [
+        "Tirzepatide",
+        "Mounjaro",
+        "Zepbound"
+      ],
+      "locales": {
+        "en": "Tirzepatide (Mounjaro)",
+        "pt": "Tirzepatida (Mounjaro)",
+        "es": "Tirzepatida (Mounjaro)",
+        "fr": "Tirzépatide (Mounjaro)"
+      }
+    },
+    {
+      "id": 25,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Retatrutide",
+      "slug": "retatrutide",
+      "aliases": [
+        "Retatrutide",
+        "LY3437943"
+      ],
+      "locales": {
+        "en": "Retatrutide",
+        "pt": "Retatrutida",
+        "es": "Retatrutida",
+        "fr": "Rétatrutide"
+      }
+    },
+    {
+      "id": 26,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Mazdutide",
+      "slug": "mazdutide",
+      "aliases": [
+        "Mazdutide",
+        "IBI362"
+      ],
+      "locales": {
+        "en": "Mazdutide",
+        "pt": "Mazdutida",
+        "es": "Mazdutida",
+        "fr": "Mazdutide"
+      }
+    },
+    {
+      "id": 27,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "DNP",
+      "slug": "dnp",
+      "aliases": [
+        "DNP",
+        "2,4-Dinitrophenol"
+      ],
+      "locales": {
+        "en": "DNP (2,4-Dinitrophenol)",
+        "pt": "DNP (2,4-Dinitrofenol)",
+        "es": "DNP (2,4-Dinitrofenol)",
+        "fr": "DNP (2,4-Dinitrophénol)"
+      }
+    },
+    {
+      "id": 28,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Arimidex",
+      "slug": "arimidex",
+      "aliases": [
+        "Arimidex",
+        "Anastrozole"
+      ],
+      "locales": {
+        "en": "Arimidex (Anastrozole)",
+        "pt": "Arimidex (Anastrozol)",
+        "es": "Arimidex (Anastrozol)",
+        "fr": "Arimidex (Anastrozole)"
+      }
+    },
+    {
+      "id": 29,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Aromasin",
+      "slug": "aromasin",
+      "aliases": [
+        "Aromasin",
+        "Exemestane"
+      ],
+      "locales": {
+        "en": "Aromasin (Exemestane)",
+        "pt": "Aromasin (Exemestano)",
+        "es": "Aromasin (Exemestano)",
+        "fr": "Aromasin (Exémestane)"
+      }
+    },
+    {
+      "id": 30,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Clenbuterol (Oral)",
+      "slug": "clenbuterol",
+      "aliases": [
+        "Clenbuterol",
+        "Clen",
+        "Spiropent"
+      ],
+      "locales": {
+        "en": "Clenbuterol",
+        "pt": "Clenbuterol",
+        "es": "Clebuterol",
+        "fr": "Clenbutérol"
+      }
+    },
+    {
+      "id": 31,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Nolvadex (Tamoxifen)",
+      "slug": "nolvadex-tamoxifen",
+      "aliases": [
+        "Nolvadex",
+        "Tamoxifen"
+      ],
+      "locales": {
+        "en": "Nolvadex (Tamoxifen)",
+        "pt": "Nolvadex (Tamoxifeno)",
+        "es": "Nolvadex (Tamoxifeno)",
+        "fr": "Nolvadex (Tamoxifène)"
+      }
+    },
+    {
+      "id": 32,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Clomid",
+      "slug": "clomid",
+      "aliases": [
+        "Clomid",
+        "Clomiphene",
+        "Clomifene"
+      ],
+      "locales": {
+        "en": "Clomid (Clomiphene)",
+        "pt": "Clomid (Clomifeno)",
+        "es": "Clomid (Clomifeno)",
+        "fr": "Clomid (Clomifène)"
+      }
+    },
+    {
+      "id": 33,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Cabergoline",
+      "slug": "cabergoline",
+      "aliases": [
+        "Cabergoline",
+        "Dostinex",
+        "Caber"
+      ],
+      "locales": {
+        "en": "Cabergoline",
+        "pt": "Cabergolina",
+        "es": "Cabergolina",
+        "fr": "Cabergoline"
+      }
+    },
+    {
+      "id": 34,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Letrozole",
+      "slug": "letrozole",
+      "aliases": [
+        "Letrozole",
+        "Femara"
+      ],
+      "locales": {
+        "en": "Letrozole",
+        "pt": "Letrozol",
+        "es": "Letrozol",
+        "fr": "Létrozole"
+      }
+    },
+    {
+      "id": 35,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Nebivolol",
+      "slug": "nebivolol",
+      "aliases": [
+        "Nebivolol",
+        "Bystolic"
+      ],
+      "locales": {
+        "en": "Nebivolol",
+        "pt": "Nebivolol",
+        "es": "Nebivolol",
+        "fr": "Nébivolol"
+      }
+    },
+    {
+      "id": 36,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Telmistartan",
+      "slug": "telmistartan",
+      "aliases": [
+        "Telmisartan",
+        "Micardis"
+      ],
+      "locales": {
+        "en": "Telmisartan",
+        "pt": "Telmisartana",
+        "es": "Telmisartán",
+        "fr": "Telmisartan"
+      }
+    },
+    {
+      "id": 37,
+      "category_id": 3,
+      "category_name": "Pharmaceuticals/Chemicals",
+      "category_slug": "pharmaceuticals-chemicals",
+      "name": "Tadalafil",
+      "slug": "tadalafil",
+      "aliases": [
+        "Tadalafil",
+        "Cialis"
+      ],
+      "locales": {
+        "en": "Tadalafil",
+        "pt": "Tadalafila",
+        "es": "Tadalafilo",
+        "fr": "Tadalafil"
+      }
+    },
+    {
+      "id": 38,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "Ostarine (MK-2866 / Enobosarm)",
+      "slug": "ostarine-mk-2866",
+      "aliases": [
+        "Ostarine",
+        "MK-2866",
+        "Enobosarm"
+      ],
+      "locales": {
+        "en": "Ostarine (MK-2866 / Enobosarm)",
+        "pt": "Ostarina (MK-2866 / Enobosarm)",
+        "es": "Ostarina (MK-2866 / Enobosarm)",
+        "fr": "Ostarine (MK-2866 / Enobosarm)"
+      }
+    },
+    {
+      "id": 39,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "Ligandrol (LGD-4033)",
+      "slug": "ligandrol-lgd-4033",
+      "aliases": [
+        "Ligandrol",
+        "LGD-4033",
+        "VK5211",
+        "Anabolicum"
+      ],
+      "locales": {
+        "en": "Ligandrol (LGD-4033)",
+        "pt": "Ligandrol (LGD-4033)",
+        "es": "Ligandrol (LGD-4033)",
+        "fr": "Ligandrol (LGD-4033)"
+      }
+    },
+    {
+      "id": 40,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "Andarine (S4)",
+      "slug": "andarine-s4",
+      "aliases": [
+        "Andarine",
+        "S4",
+        "GTx-007"
+      ],
+      "locales": {
+        "en": "Andarine (S4)",
+        "pt": "Andarina (S4)",
+        "es": "Andarina (S4)",
+        "fr": "Andarine (S4)"
+      }
+    },
+    {
+      "id": 41,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "Testolone (RAD-140)",
+      "slug": "testolone-rad-140",
+      "aliases": [
+        "Testolone",
+        "RAD-140",
+        "RAD140"
+      ],
+      "locales": {
+        "en": "Testolone (RAD-140)",
+        "pt": "Testolona (RAD-140)",
+        "es": "Testolona (RAD-140)",
+        "fr": "Testolone (RAD-140)"
+      }
+    },
+    {
+      "id": 42,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "Cardarine (GW-501516)",
+      "slug": "cardarine-gw-501516",
+      "aliases": [
+        "Cardarine",
+        "GW-501516",
+        "Endurobol"
+      ],
+      "locales": {
+        "en": "Cardarine (GW-501516)",
+        "pt": "Cardarina (GW-501516)",
+        "es": "Cardarina (GW-501516)",
+        "fr": "Cardarine (GW-501516)"
+      }
+    },
+    {
+      "id": 43,
+      "category_id": 4,
+      "category_name": "Sarms",
+      "category_slug": "sarms",
+      "name": "S-23",
+      "slug": "s-23",
+      "aliases": [
+        "S-23",
+        "S23"
+      ],
+      "locales": {
+        "en": "S-23",
+        "pt": "S-23",
+        "es": "S-23",
+        "fr": "S-23"
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "basic",
+      "name": "Basic",
+      "description": "One-compartment exponential elimination model C(t) = C0 * 2^(-t / t1/2). Uses half-life only.",
+      "parameters": [
+        "half_life"
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Advanced",
+      "description": "Two-compartment Bateman pharmacokinetic model with first-order absorption and elimination. Calibrated from half-life, Cmax, Tmax, and bioavailability.",
+      "parameters": [
+        "half_life",
+        "cmax",
+        "tmax",
+        "bioavailability"
+      ]
+    },
+    {
+      "id": "advanced_linear_regression",
+      "name": "Advanced + Linear Regression",
+      "description": "Advanced Bateman pharmacokinetic model with absorption and clearance calibrated via linear regression against human clinical study concentration timepoints.",
+      "parameters": [
+        "half_life",
+        "cmax",
+        "tmax",
+        "bioavailability"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4721027/",
+      "title": "PubMed Central PMC4721027",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 2,
+      "url": "https://journals.physiology.org/doi/full/10.1152/ajpendo.00502.2001",
+      "title": "DOI Article: ajpendo.00502.2001",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 3,
+      "url": "https://tau.amegroups.org/article/view/11328/13164",
+      "title": "Reference (tau.amegroups.org)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 4,
+      "url": "https://ascpt.onlinelibrary.wiley.com/doi/full/10.1002/psp4.12287",
+      "title": "DOI Article: psp4.12287",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 5,
+      "url": "https://academic.oup.com/jcem/article-abstract/63/6/1361/2674622?redirectedFrom=fulltext&login=false",
+      "title": "Reference (academic.oup.com)",
+      "notes": "The men then were given 25 mg testosterone propionate-19-d3, im, at 0800 h.\nThe maximum plasma testosterone-19-d3 levels (15.0 ng/ml for subject 1 and 11.5 ng/ml for subject 2) occurred between 24 and 27 h.\nEndogenous testosterone levels just before the administration of testosterone prOpionate-19-d3 were 7.2 ng/ml in subject 1 and 7.5 ng/ml in subject 2.\nBefore studying the disposition of testosterone propionate, we determined the levels of endogenous plasma testosterone for 4 days in the two normal men (Fig. 1). The mean plasma testosterone concentration in subject 1 was 6.6 ng/ml, with a range of 4.0-8.9 ng/ml. Subject 2 had a mean value of 6.9 ng/ml and a range of 4.7-9.3 ng/ml.",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 6,
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.2164/jandrol.109.009597",
+      "title": "DOI Article: jandrol.109.009597",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 7,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10229906/",
+      "title": "PubMed ID 10229906",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 8,
+      "url": "https://www.bayer.com/sites/default/files/NEBIDO_EN_PI.pdf",
+      "title": "Reference (bayer.com)",
+      "notes": "",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 9,
+      "url": "https://grok.com/share/bGVnYWN5_1dedff03-e6fb-4ab9-80d0-c9396324e737",
+      "title": "Reference (grok.com)",
+      "notes": "Estimated values using:",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 10,
+      "url": "https://grok.com/share/bGVnYWN5_7386fa68-5014-46a2-b25a-4927ecdc29ba",
+      "title": "Reference (grok.com)",
+      "notes": "Estimated values using:",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 11,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4168025/",
+      "title": "PubMed Central PMC4168025",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 12,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/3770015/",
+      "title": "PubMed ID 3770015",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 13,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9611952/",
+      "title": "PubMed Central PMC9611952",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 14,
+      "url": "https://rmtcnet.com/wp-content/uploads/2015/07/An_interlaboratory_study_of_the_pharmacokinetics_of_testosterone_following_intramuscular_administration_to_Thoroughbred_horses1.pdf",
+      "title": "Reference (rmtcnet.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 15,
+      "url": "https://sobraf.org/wp-content/uploads/2020/09/Desregula%C3%A7%C3%A3o-do-Eixo-HPA-Detec%C3%A7%C3%A3o-de-testosterona-s%C3%A9rica.pdf",
+      "title": "Reference (sobraf.org)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 16,
+      "url": "https://www.medirequests.com/pdfs/Olsson%20et%20al%202014t.pdf",
+      "title": "Reference (medirequests.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 17,
+      "url": "https://bpspubs.onlinelibrary.wiley.com/doi/full/10.1111/bcp.12887",
+      "title": "DOI Article: bcp.12887",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 18,
+      "url": null,
+      "title": "Cloned settings from Testosterone Cypionate",
+      "notes": "Cloned settings from Testosterone Cypionate",
+      "source_type": "note"
+    },
+    {
+      "id": 19,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9389778/",
+      "title": "PubMed ID 9389778",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 20,
+      "url": "https://www.estrogel.com/for-healthcare-providers/why-choose-estrogel/",
+      "title": "Reference (estrogel.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 21,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10465378/",
+      "title": "PubMed ID 10465378",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 22,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S073170851831464X?via%3Dihub",
+      "title": "Reference (sciencedirect.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 23,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22257576/",
+      "title": "PubMed ID 22257576",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 24,
+      "url": "https://en.wikipedia.org/wiki/Estradiol_valerate#cite_note-Notelovitz-2012-43",
+      "title": "Wikipedia: Estradiol valerate",
+      "notes": "",
+      "source_type": "encyclopedia"
+    },
+    {
+      "id": 25,
+      "url": "https://www.dovepress.com/pharmacokinetics-of-hard-micronized-progesterone-capsules-via-vaginal--peer-reviewed-fulltext-article-DDDT",
+      "title": "Reference (dovepress.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 26,
+      "url": "https://www.dovepress.com/getfile_article_fulltext.php?filename=article_fulltext%2Fs204000%2F204624/img/DDDT_A_204624_T0005.jpg",
+      "title": "Reference (dovepress.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 27,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5167556/",
+      "title": "PubMed Central PMC5167556",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 28,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S002228602030452X",
+      "title": "Reference (sciencedirect.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 29,
+      "url": "https://helda.helsinki.fi/server/api/core/bitstreams/10765da2-e1ff-4896-b15f-d2e9c8077e5a/content",
+      "title": "Reference (helda.helsinki.fi)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 30,
+      "url": "https://en.wikipedia.org/wiki/Drostanolone_propionate#cite_note-Llewellyn2011-1",
+      "title": "Wikipedia: Drostanolone propionate",
+      "notes": "",
+      "source_type": "encyclopedia"
+    },
+    {
+      "id": 31,
+      "url": null,
+      "title": "Numerous sources but none of a high quality.",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_type": "note"
+    },
+    {
+      "id": 32,
+      "url": "https://resources.bayer.com.au/resources/uploads/PI/file9420.pdf",
+      "title": "Reference (resources.bayer.com.au)",
+      "notes": "",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 33,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9103484/",
+      "title": "PubMed ID 9103484",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 34,
+      "url": "https://paulogentil.com/pdf/Nandrolone%20Esters%20-%20Pharmacokinetics%20and%20Pharmacodynamics.pdf",
+      "title": "Reference (paulogentil.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 35,
+      "url": "https://academic.oup.com/jcem/article/90/5/2624/2836761",
+      "title": "Reference (academic.oup.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 36,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17348894/",
+      "title": "PubMed ID 17348894",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 37,
+      "url": null,
+      "title": "Numerous sources but none of a high quality.",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_type": "note"
+    },
+    {
+      "id": 38,
+      "url": null,
+      "title": "Numerous sources but none of a high quality.",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_type": "note"
+    },
+    {
+      "id": 39,
+      "url": "https://books.google.co.uk/books?id=w4ZUJAdleTsC&pg=PA358&redir_esc=y#v=onepage&q&f=false",
+      "title": "Reference (books.google.co.uk)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 40,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/4009439/",
+      "title": "PubMed ID 4009439",
+      "notes": "(data available in full paper)\nEstimated first-pass loss of fluoxymesterone is 43%",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 41,
+      "url": "https://www.academia.edu/74246708/Validation_of_the_determination_of_oxymetholone_in_human_plasma_analysis_using_gas_chromatography_mass_spectrometry_Application_to_pharmacokinetic_studies",
+      "title": "Reference (academia.edu)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 42,
+      "url": "https://www.bionity.com/en/encyclopedia/Methandrostenolone.html",
+      "title": "Reference (bionity.com)",
+      "notes": "No reliable bioavailability data",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 43,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/1798729/",
+      "title": "PubMed ID 1798729",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 44,
+      "url": "https://www.bionity.com/en/encyclopedia/4-Chlorodehydromethyltestosterone.html",
+      "title": "Reference (bionity.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 45,
+      "url": "https://www.ebi.ac.uk/chebi/searchId.do?printerFriendlyView=true&locale=null&chebiId=9249&viewTermLineage=null&structureView=&",
+      "title": "Reference (ebi.ac.uk)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 46,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7134583/",
+      "title": "PubMed Central PMC7134583",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 47,
+      "url": "https://en.wikipedia.org/wiki/Methasterone",
+      "title": "Wikipedia: Methasterone",
+      "notes": "",
+      "source_type": "encyclopedia"
+    },
+    {
+      "id": 48,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8301557/",
+      "title": "PubMed Central PMC8301557",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 49,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12470572/",
+      "title": "PubMed ID 12470572",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 50,
+      "url": "https://www.nature.com/articles/pr198896",
+      "title": "Reference (nature.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 51,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2014216/",
+      "title": "PubMed Central PMC2014216",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 52,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7854449/",
+      "title": "PubMed Central PMC7854449",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 53,
+      "url": "https://link.springer.com/article/10.1007/s13300-019-0581-y",
+      "title": "Reference (link.springer.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 54,
+      "url": "https://www.ema.europa.eu/en/documents/assessment-report/rybelsus-epar-public-assessment-report_en.pdf",
+      "title": "Reference (ema.europa.eu)",
+      "notes": "",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 55,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8505367/",
+      "title": "PubMed Central PMC8505367",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 56,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9268041/",
+      "title": "PubMed Central PMC9268041",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 57,
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK585056/",
+      "title": "Reference (ncbi.nlm.nih.gov)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 58,
+      "url": "https://www.cell.com/cell-metabolism/pdfExtended/S1550-4131(22)00312-6",
+      "title": "Reference (cell.com)",
+      "notes": "No good source for bioavailability",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 59,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9561728/",
+      "title": "PubMed Central PMC9561728",
+      "notes": "Half life range 7.3–44.8 days. Assuming log-normal distribution. Estimated mean of 18.1 days using Geometric Mean. May not be accurate.",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 60,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6468406/",
+      "title": "PubMed Central PMC6468406",
+      "notes": "estimates from Figure 4\n\nNo good source for bioavailability",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 61,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4534549/",
+      "title": "PubMed Central PMC4534549",
+      "notes": "estimates from Figure 4\n\nNo good source for bioavailability",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 62,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19470631/",
+      "title": "PubMed ID 19470631",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 63,
+      "url": "https://watermark.silverchair.com/jcem2975.pdf?token=AQECAHi208BE49Ooan9kkhW_Ercy7Dm3ZL_9Cf3qfKAc485ysgAAA08wggNLBgkqhkiG9w0BBwagggM8MIIDOAIBADCCAzEGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM8CERv9ZprOhwW3-KAgEQgIIDAjnDaok9E5iTfdMwoiudZPs2PGMhLjicSFPKcQp7809bnJYGaEnhU1ZaOw3RvmZqIbm1GmlPWcJ2HFbgGKFzmd3M5hoUqpTTN5oyD0lqgLgFaPh5_VKwNcwoxyHtamqdnI9BsJv7lGsRWPpvlrn--iKIg-5uYocWjR-3XKQ7X3mAdpKF0TUGLxqWJfo1KwOC1c0ZrtclILn8Gvc65pZfvozx--1k6XiV83oHBaCtLF2Hf0Ad-h474DmYR5sjse7cdmPEweix2mh0uJmFwkgSDt4_LsxvVv7mmcSAe14hfoBWRUBuqH1l7_u17JSVjvBE8Akon77fFtC_sJLVWxtGmnEodMY13UfZwNmqxplXB7VF-8fUk9SWjt9O1ibiZX5kp_fIaVINPksVCcN6mj-eMAPyds9ClByONUuu3gpaksNmv36jASd2rjeVnYjMuR4jRWYZw5nfF2keKm5I4zKQKnWGeHSuz_txLILpRp5mC8qhzMMfxgAiymONOayN5usZP76kDhpUrwrjvENvgfVt4IeJJVXI9gRgnW0JrQh2xGfEkEnyWoi35bVhKuJEx9J0VBx41J10rigBkuVmvIriykjShM7t5TaWvMaPWTgSn3TBRdxhwu1AZeqyplQQfy_eHgwbt1w1NI7bEGJ1JteBVgwGqpWlN4y8laqnJ2I7PAzZ84vm1j_RhtFSbsNJb4x1-ylZ2pyxphj8EXGk5Eu61hM68PolqoVFS3pCgoKVjO3S68XzmODiZ6jUr7NZMF1pP32ao8qMzDpmCLjvAaHLeUpzbk3sMRkPZ2OD07ZVsN1J1TyFMrd2Nm4qbe26blzBRZWvZusBLH1fvRAWOhivGEB-S23v1f_nZ80mWWqhu42zHWpfXWMVy4JqecsZNlMBPmHXzkcX7ODry1xRt548zEPRu63UscIoRCTelz8__UPfHiVZLxFj_fLzAitU6sLe8_D3AiGigKh-gc90KKfVCbNgmoeHVyvNbYNJ_snMfljRl7ce7zt3yjzozCw2FZ04mp5f",
+      "title": "Reference (watermark.silverchair.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 64,
+      "url": "https://www.sciencedirect.com/topics/medicine-and-dentistry/anastrozole",
+      "title": "Reference (sciencedirect.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 65,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1884784/",
+      "title": "PubMed Central PMC1884784",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 66,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20678561/",
+      "title": "PubMed ID 20678561",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 67,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4694390/",
+      "title": "PubMed Central PMC4694390",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 68,
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21109_Nolvadex_biopharmr.pdf",
+      "title": "Reference (accessdata.fda.gov)",
+      "notes": "",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 69,
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/1998/17970.pdf",
+      "title": "Reference (accessdata.fda.gov)",
+      "notes": "",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 70,
+      "url": "https://pdf.sciencedirectassets.com/271326/1-s2.0-S0015028286X63006/1-s2.0-S0015028216495749/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjENf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJGMEQCIDsB8SNWf5tK1yfQf7ja8uzHu3DNtFjnY8336B%2FITGc5AiA2OXLf4j%2FS8yal91FcsRAWAUYWNfjnLalr%2Bple%2BzRgCyq8BQiw%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAUaDDA1OTAwMzU0Njg2NSIMx%2FFWoKtAxTj%2BvJgjKpAFqiHm27EVwJ%2F5FmFwo2pgeIRgX4%2BRJdSA52SzpauZHh3RAJryE95bakqxqDnCZuWlQe%2FOP4WYNmcA%2FV5wOpKHqV4BJxw0%2FMIrZ5pXLndENeWF5KEUgW2Pr7UmwgDFOB8gL%2BWniLrlCayyHai0wyKnEYxDwMPV%2B1LKr%2FRTgVAyKOhLBE9IoHcrhKxaXydRdMrpYrlUZBh3y903sWhBJTr7cGHE%2FdIa5DEAe%2FgAyUYr3IM9p68GLVYiH%2BuBE5KqV2q4kBg3w0ZgznSta0XPpk%2FPaD2sMWZUE8r6u8Qf5B9CH2kMFXmTyLmUi%2B2DhtwlIGjmMy%2FbH1J7uyoLWzvXhbMX4C2h9y9z1dzEEq%2BYhalGKezUJROqrFiy55VR6c%2FhvCR4Zz6RCv%2Btk82UDLgDig%2F58xlIYNHdGcB71Q5ls%2BHIQf3ubXOq%2FvExLVvlwGKF%2Fofjq0q%2F3SOCcORjwFk0YNgIegguCxG4PuzyyosF1tff3oCFYTgBVkiIctLjTv8Z8WUCTE6lGxFa6cJog4l3jCoTx5ISCl4EQKr0RRloWhaA1ixC9a0vtc0NUjB%2Fvd7i3xClF%2FsCePvPKR5JOIYd%2BLsZArXLPJHxPeGd62Iz1kxGt5aEDLujddlz1mRWLDy4ItxV%2F6RYOySpLndNxAGulfuwxkyfQkZ3hcs%2B9t8MsDEm5sib5NUBEyet6yV0luA%2FlMDkW1WU6jcdFYKWmq7UaaH1uUy4VXE6neiJ1AJziHQDWrw77K8FQwAiuDaZrFca%2Bwtvh0EQJAhniCEYRD1vfomAcBCv0rqSulwhV%2BtI3brNuHZbtjBCn9C%2F0MJnMxlRaIlFjFNOtq8io2zuyqZcpScGqNFMN8GB7D1wa%2FpeRejdvIw86W6rgY6sgHcXV9kbtVtfcrK7pLplIFece58KvQ4OuMO%2B%2B%2BMET%2Fy%2BgKWW%2FiTw%2BEBDCKtpocHtm2mvt9GG1%2BGj%2B%2Ffqzi93Wup%2FdTz%2Bj%2BoDXM0DYwSIyQ2TJXFJ2k6NTQYuNo5HEZ9yDlKmyXrt5ymNDBk%2FW9%2FAYAzmU1qJYCIdVgRIgTFywjgRBqKTks8c3QxzLvAD5zULWQdalRjBlOpQoIZ5Zv1hHYKhpDftn4v0RktkBPTg7qoFX%2F2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240215T235011Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTYWBT4WLTQ%2F20240215%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=13a9a1d5a8f006fb4ca884dd2e4d549716f2ecb22de1f185d36d45f4601bbacf&hash=fc69fceb06729bd63653224be1650afa18570d956020b4e7b388898706494f97&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=S0015028216495749&tid=spdf-b1caa65b-b9e3-499a-b340-91d9e5e78e2b&sid=48c24cfb817ca4429c9b75371bfc1dc92010gxrqb&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=1d005b51565352530054&rr=856173a08eb76515&cc=gb",
+      "title": "Reference (pdf.sciencedirectassets.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 71,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19033451/",
+      "title": "PubMed ID 19033451",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 72,
+      "url": "https://www.chemeurope.com/en/encyclopedia/Clomifene.html",
+      "title": "Reference (chemeurope.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 73,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12844325/",
+      "title": "PubMed ID 12844325",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 74,
+      "url": "https://sci-hub.ru/https://pubmed.ncbi.nlm.nih.gov/12844325/",
+      "title": "PubMed ID 12844325",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 75,
+      "url": "https://pharmacoj.com/ojs/index.php/Medph/article/download/46/21",
+      "title": "Reference (pharmacoj.com)",
+      "notes": "",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 76,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16229115/",
+      "title": "PubMed ID 16229115",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 77,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24845234/",
+      "title": "PubMed ID 24845234",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 78,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4576779/",
+      "title": "PubMed Central PMC4576779",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 79,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17009837/",
+      "title": "PubMed ID 17009837",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 80,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11185629/",
+      "title": "PubMed ID 11185629",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 81,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1885023/",
+      "title": "PubMed Central PMC1885023",
+      "notes": "",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 82,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0022286019310646",
+      "title": "Reference (sciencedirect.com)",
+      "notes": "",
+      "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 83,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24074268/",
+      "title": "PubMed ID 24074268",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 84,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4111291/",
+      "title": "PubMed Central PMC4111291",
+      "notes": "Estimated tmax and cmax from 1mg dosage using graph by measuring pixels.",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 85,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4111291/figure/fig1/",
+      "title": "PubMed Central PMC4111291",
+      "notes": "Estimated tmax and cmax from 1mg dosage using graph by measuring pixels.",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 86,
+      "url": "https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=osu1070476461&disposition=inline",
+      "title": "Reference (etd.ohiolink.edu)",
+      "notes": "In dogs so likely inaccurate. Dosage converted using:",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 87,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4804402/",
+      "title": "PubMed Central PMC4804402",
+      "notes": "In dogs so likely inaccurate. Dosage converted using:",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 88,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34565686/",
+      "title": "PubMed ID 34565686",
+      "notes": "",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 89,
+      "url": "https://go.drugbank.com/drugs/DB05416",
+      "title": "Reference (go.drugbank.com)",
+      "notes": "No good source for half life.",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 90,
+      "url": "https://www.mitobridge.com/images/resources/SelectivePPARModulatorsImproveMitochondrialFunction_PotentialTrea....pdf",
+      "title": "Reference (mitobridge.com)",
+      "notes": "No good source for half life.",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 91,
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2630904/",
+      "title": "PubMed Central PMC2630904",
+      "notes": "No good sources",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 92,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0378111923002317",
+      "title": "Reference (sciencedirect.com)",
+      "notes": "No good sources",
+      "source_type": "peer_reviewed_journal"
+    }
+  ],
+  "formulations": [
+    {
+      "id": 1,
+      "compound_id": 1,
+      "name": "Enanthate",
+      "locales": {
+        "en": "Enanthate",
+        "pt": "Enantato",
+        "es": "Enantato",
+        "fr": "Énanthate"
+      },
+      "half_life": 7.19,
+      "cmax": 11.3095,
+      "tmax": 1.3875,
+      "bioavailability": 0.72,
+      "model_name": "Advanced + Linear Regression",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "compound_id": 1,
+      "name": "Cypionate",
+      "locales": {
+        "en": "Cypionate",
+        "pt": "Cipionato",
+        "es": "Cipionato",
+        "fr": "Cypionate"
+      },
+      "half_life": 6.9,
+      "cmax": 5.56,
+      "tmax": 4.5,
+      "bioavailability": 0.7,
+      "model_name": "Advanced + Linear Regression",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        3,
+        4,
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "compound_id": 1,
+      "name": "Propionate",
+      "locales": {
+        "en": "Propionate",
+        "pt": "Propionato",
+        "es": "Propionato",
+        "fr": "Propionate"
+      },
+      "half_life": 1.0375,
+      "cmax": 26.0,
+      "tmax": 1.0625,
+      "bioavailability": 0.84,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "The men then were given 25 mg testosterone propionate-19-d3, im, at 0800 h.\nThe maximum plasma testosterone-19-d3 levels (15.0 ng/ml for subject 1 and 11.5 ng/ml for subject 2) occurred between 24 and 27 h.\nEndogenous testosterone levels just before the administration of testosterone prOpionate-19-d3 were 7.2 ng/ml in subject 1 and 7.5 ng/ml in subject 2.\nBefore studying the disposition of testosterone propionate, we determined the levels of endogenous plasma testosterone for 4 days in the two normal men (Fig. 1). The mean plasma testosterone concentration in subject 1 was 6.6 ng/ml, with a range of 4.0-8.9 ng/ml. Subject 2 had a mean value of 6.9 ng/ml and a range of 4.7-9.3 ng/ml.",
+      "source_ids": [
+        5
+      ]
+    },
+    {
+      "id": 4,
+      "compound_id": 1,
+      "name": "Undecanoate (Caster Oil)",
+      "locales": {
+        "en": "Undecanoate (Castor Oil)",
+        "pt": "Undecanoato (Óleo de Rícino)",
+        "es": "Undecanoato (Aceite de Ricino)",
+        "fr": "Undécanoate (Huile de Ricin)"
+      },
+      "half_life": 33.9,
+      "cmax": 1.187,
+      "tmax": 10.0,
+      "bioavailability": 0.65,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": 5,
+      "compound_id": 1,
+      "name": "Undecanoate (MCT Oil)",
+      "locales": {
+        "en": "Undecanoate (MCT Oil)",
+        "pt": "Undecanoato (Óleo MCT)",
+        "es": "Undecanoato (Aceite MCT)",
+        "fr": "Undécanoate (Huile MCT)"
+      },
+      "half_life": 20.0,
+      "cmax": 1.85,
+      "tmax": 8.5,
+      "bioavailability": 0.65,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated values using:",
+      "source_ids": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": 6,
+      "compound_id": 1,
+      "name": "Trestolone",
+      "locales": {
+        "en": "Trestolone",
+        "pt": "Trestolona",
+        "es": "Trestolona",
+        "fr": "Trestolone"
+      },
+      "half_life": 53.0,
+      "cmax": 0.995049,
+      "tmax": 10.5,
+      "bioavailability": 0.65,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": null,
+      "source_ids": []
+    },
+    {
+      "id": 7,
+      "compound_id": 1,
+      "name": "Undecanoate (Oral)",
+      "locales": {
+        "en": "Undecanoate (Oral)",
+        "pt": "Undecanoato (Oral)",
+        "es": "Undecanoato (Oral)",
+        "fr": "Undécanoate (Oral)"
+      },
+      "half_life": 0.7666666667,
+      "cmax": 2.4876225,
+      "tmax": 0.2041666667,
+      "bioavailability": 0.0683,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes, to align with 28 days pharmacokinetics in the study (995ng/dl Cmax)",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        11,
+        12
+      ]
+    },
+    {
+      "id": 8,
+      "compound_id": 1,
+      "name": "Phenylpropionate",
+      "locales": {
+        "en": "Phenylpropionate",
+        "pt": "Fenilpropionato",
+        "es": "Fenilpropionato",
+        "fr": "Phénylpropionate"
+      },
+      "half_life": 2.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.69,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        13
+      ]
+    },
+    {
+      "id": 9,
+      "compound_id": 1,
+      "name": "Isocaproate",
+      "locales": {
+        "en": "Isocaproate",
+        "pt": "Isocaproato",
+        "es": "Isocaproato",
+        "fr": "Isocaproate"
+      },
+      "half_life": 3.1,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.75,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        13
+      ]
+    },
+    {
+      "id": 10,
+      "compound_id": 1,
+      "name": "Suspension",
+      "locales": {
+        "en": "Suspension",
+        "pt": "Suspensão",
+        "es": "Suspensión",
+        "fr": "Suspension"
+      },
+      "half_life": 1.375,
+      "cmax": 5.067,
+      "tmax": 0.25,
+      "bioavailability": 1.0,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes, to more closely match other esters. Reference values from study used horses.",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        14
+      ]
+    },
+    {
+      "id": 11,
+      "compound_id": 1,
+      "name": "Decanoate",
+      "locales": {
+        "en": "Decanoate",
+        "pt": "Decanoato",
+        "es": "Decanoato",
+        "fr": "Décanoate"
+      },
+      "half_life": 5.6,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.65,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        15
+      ]
+    },
+    {
+      "id": 12,
+      "compound_id": 1,
+      "name": "Gel (Testogel/Androgel)",
+      "locales": {
+        "en": "Gel (Testogel/Androgel)",
+        "pt": "Gel (Testogel/Androgel)",
+        "es": "Gel (Testogel/Androgel)",
+        "fr": "Gel (Testogel/Androgel)"
+      },
+      "half_life": 2.983333333,
+      "cmax": 4.44,
+      "tmax": 0.4166666667,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        16
+      ]
+    },
+    {
+      "id": 13,
+      "compound_id": 1,
+      "name": "Test Base (Sublingual)",
+      "locales": {
+        "en": "Test Base (Sublingual)",
+        "pt": "Base de Testosterona (Sublingual)",
+        "es": "Base de Testosterona (Sublingual)",
+        "fr": "Base de Testostérone (Sublinguale)"
+      },
+      "half_life": 0.02569444444,
+      "cmax": 1132.0,
+      "tmax": 0.009722222222,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        17
+      ]
+    },
+    {
+      "id": 14,
+      "compound_id": 2,
+      "name": "Cypionate",
+      "locales": {
+        "en": "Cypionate",
+        "pt": "Cipionato",
+        "es": "Cipionato",
+        "fr": "Cypionate"
+      },
+      "half_life": null,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": null,
+      "model_version": null,
+      "multiplier_used": "---",
+      "data_quality": "estimated",
+      "notes": "Cloned settings from Testosterone Cypionate",
+      "source_ids": [
+        18
+      ]
+    },
+    {
+      "id": 15,
+      "compound_id": 3,
+      "name": "Topical (EstroGel)",
+      "locales": {
+        "en": "Topical (EstroGel)",
+        "pt": "Tópico (EstroGel)",
+        "es": "Tópico (EstroGel)",
+        "fr": "Topique (EstroGel)"
+      },
+      "half_life": 1.5,
+      "cmax": 2.16558,
+      "tmax": 0.1666666667,
+      "bioavailability": 0.616,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "id": 16,
+      "compound_id": 3,
+      "name": "Cypionate",
+      "locales": {
+        "en": "Cypionate",
+        "pt": "Cipionato",
+        "es": "Cipionato",
+        "fr": "Cypionate"
+      },
+      "half_life": 3.735416667,
+      "cmax": 2.8,
+      "tmax": 0.70125,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        22
+      ]
+    },
+    {
+      "id": 17,
+      "compound_id": 3,
+      "name": "Valerate",
+      "locales": {
+        "en": "Valerate",
+        "pt": "Valerato",
+        "es": "Valerato",
+        "fr": "Valérate"
+      },
+      "half_life": 3.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes - to more closely match graphs within recent study (n=24)",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        23,
+        24
+      ]
+    },
+    {
+      "id": 18,
+      "compound_id": 4,
+      "name": "Oral",
+      "locales": {
+        "en": "Oral",
+        "pt": "Oral",
+        "es": "Oral",
+        "fr": "Oral"
+      },
+      "half_life": 0.9491666667,
+      "cmax": 169.53,
+      "tmax": 0.0625,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes - to more closely match graphs within study",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": 19,
+      "compound_id": 4,
+      "name": "Vaginal",
+      "locales": {
+        "en": "Vaginal",
+        "pt": "Vaginal",
+        "es": "Vaginal",
+        "fr": "Vaginal"
+      },
+      "half_life": 0.8608333333,
+      "cmax": 12.3,
+      "tmax": 0.25,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        25,
+        26
+      ]
+    },
+    {
+      "id": 20,
+      "compound_id": 5,
+      "name": null,
+      "locales": null,
+      "half_life": 0.9183333333,
+      "cmax": 6.92,
+      "tmax": 0.1041666667,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        27
+      ]
+    },
+    {
+      "id": 21,
+      "compound_id": 6,
+      "name": "Enanthate",
+      "locales": {
+        "en": "Enanthate",
+        "pt": "Enantato",
+        "es": "Enantato",
+        "fr": "Énanthate"
+      },
+      "half_life": 11.0,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.71,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        28
+      ]
+    },
+    {
+      "id": 22,
+      "compound_id": 6,
+      "name": "Acetate",
+      "locales": {
+        "en": "Acetate",
+        "pt": "Acetato",
+        "es": "Acetato",
+        "fr": "Acétate"
+      },
+      "half_life": 1.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.87,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        28
+      ]
+    },
+    {
+      "id": 23,
+      "compound_id": 6,
+      "name": "Hexahydrobenzylcarbonate",
+      "locales": {
+        "en": "Hexahydrobenzylcarbonate",
+        "pt": "Hexahidrobenzilcarbonato",
+        "es": "Hexahidrobenzilcarbonato",
+        "fr": "Hexahydrobenzylcarbonate"
+      },
+      "half_life": 8.0,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.66,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        28
+      ]
+    },
+    {
+      "id": 24,
+      "compound_id": 7,
+      "name": null,
+      "locales": null,
+      "half_life": 0.1555555556,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.87,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        29
+      ]
+    },
+    {
+      "id": 25,
+      "compound_id": 8,
+      "name": "Propionate",
+      "locales": {
+        "en": "Propionate",
+        "pt": "Propionato",
+        "es": "Propionato",
+        "fr": "Propionate"
+      },
+      "half_life": 2.0,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.84,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        30
+      ]
+    },
+    {
+      "id": 26,
+      "compound_id": 8,
+      "name": "Enanthate",
+      "locales": {
+        "en": "Enanthate",
+        "pt": "Enantato",
+        "es": "Enantato",
+        "fr": "Énanthate"
+      },
+      "half_life": 4.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.73,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "low_confidence",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_ids": [
+        31
+      ]
+    },
+    {
+      "id": 27,
+      "compound_id": 9,
+      "name": null,
+      "locales": null,
+      "half_life": 0.5208333333,
+      "cmax": 12.4,
+      "tmax": 0.06666666667,
+      "bioavailability": 0.03,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        32
+      ]
+    },
+    {
+      "id": 28,
+      "compound_id": 10,
+      "name": "Phenylpropionate",
+      "locales": {
+        "en": "Phenylpropionate",
+        "pt": "Fenilpropionato",
+        "es": "Fenilpropionato",
+        "fr": "Phénylpropionate"
+      },
+      "half_life": 2.4,
+      "cmax": 8.91465,
+      "tmax": 1.0,
+      "bioavailability": 0.67,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        33,
+        34
+      ]
+    },
+    {
+      "id": 29,
+      "compound_id": 10,
+      "name": "Decanoate",
+      "locales": {
+        "en": "Decanoate",
+        "pt": "Decanoato",
+        "es": "Decanoato",
+        "fr": "Décanoate"
+      },
+      "half_life": 10.2,
+      "cmax": 3.99,
+      "tmax": 1.833,
+      "bioavailability": 0.73,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        35
+      ]
+    },
+    {
+      "id": 30,
+      "compound_id": 11,
+      "name": null,
+      "locales": null,
+      "half_life": 5.125,
+      "cmax": 1.098,
+      "tmax": 6.0,
+      "bioavailability": 0.63,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        36
+      ]
+    },
+    {
+      "id": 31,
+      "compound_id": 12,
+      "name": null,
+      "locales": null,
+      "half_life": 9.0,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes",
+      "data_quality": "estimated",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_ids": [
+        37
+      ]
+    },
+    {
+      "id": 32,
+      "compound_id": 13,
+      "name": "Oral",
+      "locales": {
+        "en": "Oral",
+        "pt": "Oral",
+        "es": "Oral",
+        "fr": "Oral"
+      },
+      "half_life": 0.2083,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.88,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "low_confidence",
+      "notes": "Numerous sources but none of a high quality.",
+      "source_ids": [
+        38
+      ]
+    },
+    {
+      "id": 33,
+      "compound_id": 13,
+      "name": "Injectable",
+      "locales": {
+        "en": "Injectable",
+        "pt": "Injetável",
+        "es": "Inyectable",
+        "fr": "Injectable"
+      },
+      "half_life": 10.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.73,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        39
+      ]
+    },
+    {
+      "id": 34,
+      "compound_id": 14,
+      "name": null,
+      "locales": null,
+      "half_life": 0.083333,
+      "cmax": 800.0,
+      "tmax": 0.075,
+      "bioavailability": 0.57,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "(data available in full paper)\nEstimated first-pass loss of fluoxymesterone is 43%",
+      "source_ids": [
+        40
+      ]
+    },
+    {
+      "id": 35,
+      "compound_id": 15,
+      "name": null,
+      "locales": null,
+      "half_life": 0.3326388,
+      "cmax": 37.6,
+      "tmax": 0.1458333,
+      "bioavailability": 0.95,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        41
+      ]
+    },
+    {
+      "id": 36,
+      "compound_id": 16,
+      "name": null,
+      "locales": null,
+      "half_life": 0.21875,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.95,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to match other orals with tmax etc",
+      "data_quality": "estimated",
+      "notes": "No reliable bioavailability data",
+      "source_ids": [
+        42
+      ]
+    },
+    {
+      "id": 37,
+      "compound_id": 17,
+      "name": null,
+      "locales": null,
+      "half_life": 0.666667,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to match other orals with tmax etc",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        43,
+        44
+      ]
+    },
+    {
+      "id": 38,
+      "compound_id": 18,
+      "name": "Oral",
+      "locales": {
+        "en": "Oral",
+        "pt": "Oral",
+        "es": "Oral",
+        "fr": "Oral"
+      },
+      "half_life": 0.375,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to match other orals with tmax etc",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        39,
+        45
+      ]
+    },
+    {
+      "id": 39,
+      "compound_id": 18,
+      "name": "Injectable",
+      "locales": {
+        "en": "Injectable",
+        "pt": "Injetável",
+        "es": "Inyectable",
+        "fr": "Injectable"
+      },
+      "half_life": 3.42,
+      "cmax": 8.12,
+      "tmax": 7.0,
+      "bioavailability": 1.0,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        36
+      ]
+    },
+    {
+      "id": 40,
+      "compound_id": 19,
+      "name": null,
+      "locales": null,
+      "half_life": 0.2791666,
+      "cmax": 772.0,
+      "tmax": 0.06666667,
+      "bioavailability": 0.625,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        46
+      ]
+    },
+    {
+      "id": 41,
+      "compound_id": 20,
+      "name": null,
+      "locales": null,
+      "half_life": 0.4166667,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 0.5,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        47
+      ]
+    },
+    {
+      "id": 42,
+      "compound_id": 21,
+      "name": null,
+      "locales": null,
+      "half_life": 1.9625,
+      "cmax": 2072.0,
+      "tmax": 1.0,
+      "bioavailability": 0.45,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        48,
+        49
+      ]
+    },
+    {
+      "id": 43,
+      "compound_id": 22,
+      "name": null,
+      "locales": null,
+      "half_life": 0.1722222222,
+      "cmax": 622.9,
+      "tmax": 0.22083333,
+      "bioavailability": 0.63,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        50,
+        51
+      ]
+    },
+    {
+      "id": 44,
+      "compound_id": 23,
+      "name": "Injections (Ozempic/Wegovy)",
+      "locales": {
+        "en": "Injections (Ozempic/Wegovy)",
+        "pt": "Injeções (Ozempic/Wegovy)",
+        "es": "Inyecciones (Ozempic/Wegovy)",
+        "fr": "Injections (Ozempic/Wegovy)"
+      },
+      "half_life": 6.5,
+      "cmax": 2879.1,
+      "tmax": 1.25,
+      "bioavailability": 0.89,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        52,
+        53
+      ]
+    },
+    {
+      "id": 45,
+      "compound_id": 23,
+      "name": "Oral (Rybelsus)",
+      "locales": {
+        "en": "Oral (Rybelsus)",
+        "pt": "Oral (Rybelsus)",
+        "es": "Oral (Rybelsus)",
+        "fr": "Oral (Rybelsus)"
+      },
+      "half_life": 0.54,
+      "cmax": 232.38,
+      "tmax": 0.059027778,
+      "bioavailability": 0.008,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "Yes, to match injectable levels",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        54,
+        55
+      ]
+    },
+    {
+      "id": 46,
+      "compound_id": 24,
+      "name": null,
+      "locales": null,
+      "half_life": 4.8625,
+      "cmax": 5826.67,
+      "tmax": 1.5,
+      "bioavailability": 0.8,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        56,
+        57
+      ]
+    },
+    {
+      "id": 47,
+      "compound_id": 25,
+      "name": null,
+      "locales": null,
+      "half_life": 6.1388888,
+      "cmax": 11495.37037,
+      "tmax": 1.681944458,
+      "bioavailability": 0.8,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "low_confidence",
+      "notes": "No good source for bioavailability",
+      "source_ids": [
+        58
+      ]
+    },
+    {
+      "id": 48,
+      "compound_id": 26,
+      "name": null,
+      "locales": null,
+      "half_life": 18.1,
+      "cmax": 7348.3333,
+      "tmax": 3.01458,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Half life range 7.3–44.8 days. Assuming log-normal distribution. Estimated mean of 18.1 days using Geometric Mean. May not be accurate.",
+      "source_ids": [
+        59
+      ]
+    },
+    {
+      "id": 49,
+      "compound_id": 27,
+      "name": null,
+      "locales": null,
+      "half_life": 3.69916,
+      "cmax": 0.04166666667,
+      "tmax": 0.009411764706,
+      "bioavailability": 1.0,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "low_confidence",
+      "notes": "estimates from Figure 4\n\nNo good source for bioavailability",
+      "source_ids": [
+        60,
+        61
+      ]
+    },
+    {
+      "id": 50,
+      "compound_id": 28,
+      "name": null,
+      "locales": null,
+      "half_life": 1.95,
+      "cmax": 3930.0,
+      "tmax": 0.04166666667,
+      "bioavailability": 0.8,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        62,
+        63,
+        64
+      ]
+    },
+    {
+      "id": 51,
+      "compound_id": 29,
+      "name": null,
+      "locales": null,
+      "half_life": 0.945833333,
+      "cmax": 57.6,
+      "tmax": 0.059375,
+      "bioavailability": 0.05,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        65,
+        66
+      ]
+    },
+    {
+      "id": 52,
+      "compound_id": 30,
+      "name": null,
+      "locales": null,
+      "half_life": 1.106666667,
+      "cmax": 0.333,
+      "tmax": 0.1083333333,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        67
+      ]
+    },
+    {
+      "id": 53,
+      "compound_id": 31,
+      "name": null,
+      "locales": null,
+      "half_life": 1.975,
+      "cmax": 200.0,
+      "tmax": 0.3441666667,
+      "bioavailability": 0.15,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        68,
+        69,
+        70
+      ]
+    },
+    {
+      "id": 54,
+      "compound_id": 32,
+      "name": null,
+      "locales": null,
+      "half_life": 5.0,
+      "cmax": 40.0,
+      "tmax": 0.2083333333,
+      "bioavailability": 0.95,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        71,
+        72
+      ]
+    },
+    {
+      "id": 55,
+      "compound_id": 33,
+      "name": null,
+      "locales": null,
+      "half_life": 3.583333333,
+      "cmax": 4.03,
+      "tmax": 0.083,
+      "bioavailability": 0.465,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        73,
+        74,
+        75
+      ]
+    },
+    {
+      "id": 56,
+      "compound_id": 34,
+      "name": null,
+      "locales": null,
+      "half_life": 1.389583333,
+      "cmax": 45.684,
+      "tmax": 0.0775,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        76
+      ]
+    },
+    {
+      "id": 57,
+      "compound_id": 35,
+      "name": null,
+      "locales": null,
+      "half_life": 0.7054166667,
+      "cmax": 11.6,
+      "tmax": 0.1295833333,
+      "bioavailability": 0.54,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        77,
+        78
+      ]
+    },
+    {
+      "id": 58,
+      "compound_id": 36,
+      "name": null,
+      "locales": null,
+      "half_life": 0.9708333333,
+      "cmax": 770.0625,
+      "tmax": 0.07083333333,
+      "bioavailability": 0.43,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        79,
+        80
+      ]
+    },
+    {
+      "id": 59,
+      "compound_id": 37,
+      "name": null,
+      "locales": null,
+      "half_life": 0.7083333333,
+      "cmax": 1725.0,
+      "tmax": 0.1041666667,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        81
+      ]
+    },
+    {
+      "id": 60,
+      "compound_id": 38,
+      "name": null,
+      "locales": null,
+      "half_life": 1.0,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to match levels of LGD (with better pharmacokinetic data) at similar standard dosing (5mg LGD and 15mg Ostarine)",
+      "data_quality": "estimated",
+      "notes": "",
+      "source_ids": [
+        82,
+        83
+      ]
+    },
+    {
+      "id": 61,
+      "compound_id": 39,
+      "name": null,
+      "locales": null,
+      "half_life": 1.25,
+      "cmax": 498.0,
+      "tmax": 0.128205128,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated tmax and cmax from 1mg dosage using graph by measuring pixels.",
+      "source_ids": [
+        84,
+        85
+      ]
+    },
+    {
+      "id": 62,
+      "compound_id": 40,
+      "name": null,
+      "locales": null,
+      "half_life": 0.1625,
+      "cmax": 513.45,
+      "tmax": 0.03055555556,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "In dogs so likely inaccurate. Dosage converted using:",
+      "source_ids": [
+        82,
+        86,
+        87
+      ]
+    },
+    {
+      "id": 63,
+      "compound_id": 41,
+      "name": null,
+      "locales": null,
+      "half_life": 1.8625,
+      "cmax": 447.0,
+      "tmax": 0.25,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "",
+      "source_ids": [
+        88
+      ]
+    },
+    {
+      "id": 64,
+      "compound_id": 42,
+      "name": null,
+      "locales": null,
+      "half_life": 0.8333333333,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to more closely match levels of other SARMs",
+      "data_quality": "estimated",
+      "notes": "No good source for half life.",
+      "source_ids": [
+        89,
+        90
+      ]
+    },
+    {
+      "id": 65,
+      "compound_id": 43,
+      "name": null,
+      "locales": null,
+      "half_life": 0.1666666667,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": 1.0,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "Yes, to more closely match levels of other SARMs",
+      "data_quality": "estimated",
+      "notes": "No good sources",
+      "source_ids": [
+        91,
+        92
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+Compound,Type,Category,t1/2 (days),Cmax,Tmax,Bioavailability,Model,Multiplier Used,Sources/Notes
+Testosterone,Enanthate,Steroids,7.19,11.3095,1.3875,0.72,"Advanced + Linear Regression
+Advanced",No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4721027/
+https://journals.physiology.org/doi/full/10.1152/ajpendo.00502.2001"
+Testosterone,Cypionate,Steroids,6.9,5.56,4.5,0.7,"Advanced + Linear Regression
+Advanced",No,"https://tau.amegroups.org/article/view/11328/13164
+https://ascpt.onlinelibrary.wiley.com/doi/full/10.1002/psp4.12287
+https://journals.physiology.org/doi/full/10.1152/ajpendo.00502.2001"
+Testosterone,Propionate,Steroids,1.0375,26,1.0625,0.84,Advanced,No,"https://academic.oup.com/jcem/article-abstract/63/6/1361/2674622?redirectedFrom=fulltext&login=false
+The men then were given 25 mg testosterone propionate-19-d3, im, at 0800 h.
+The maximum plasma testosterone-19-d3 levels (15.0 ng/ml for subject 1 and 11.5 ng/ml for subject 2) occurred between 24 and 27 h.
+Endogenous testosterone levels just before the administration of testosterone prOpionate-19-d3 were 7.2 ng/ml in subject 1 and 7.5 ng/ml in subject 2.
+Before studying the disposition of testosterone propionate, we determined the levels of endogenous plasma testosterone for 4 days in the two normal men (Fig. 1). The mean plasma testosterone concentration in subject 1 was 6.6 ng/ml, with a range of 4.0-8.9 ng/ml. Subject 2 had a mean value of 6.9 ng/ml and a range of 4.7-9.3 ng/ml."
+Testosterone,Undecanoate (Caster Oil),Steroids,33.9,1.187,10,0.65,Advanced,No,"https://onlinelibrary.wiley.com/doi/full/10.2164/jandrol.109.009597
+https://pubmed.ncbi.nlm.nih.gov/10229906/
+https://www.bayer.com/sites/default/files/NEBIDO_EN_PI.pdf"
+Testosterone,Undecanoate (MCT Oil),Steroids,20,1.85,8.5,0.65,Advanced,No,"Estimated values using:
+https://grok.com/share/bGVnYWN5_1dedff03-e6fb-4ab9-80d0-c9396324e737
+https://grok.com/share/bGVnYWN5_7386fa68-5014-46a2-b25a-4927ecdc29ba"
+Testosterone,Trestolone,Steroids,53,0.995049,10.5,0.65,Advanced,No,---
+Testosterone,Undecanoate (Oral),Steroids,0.7666666667,2.4876225,0.2041666667,0.0683,Advanced,"Yes, to align with 28 days pharmacokinetics in the study (995ng/dl Cmax)","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4168025/
+https://pubmed.ncbi.nlm.nih.gov/3770015/"
+Testosterone,Phenylpropionate,Steroids,2.5,---,---,0.69,Basic,No,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9611952/
+Testosterone,Isocaproate,Steroids,3.1,---,---,0.75,Basic,No,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9611952/
+Testosterone,Suspension,Steroids,1.375,5.067,0.25,1,Advanced,"Yes, to more closely match other esters. Reference values from study used horses.",https://rmtcnet.com/wp-content/uploads/2015/07/An_interlaboratory_study_of_the_pharmacokinetics_of_testosterone_following_intramuscular_administration_to_Thoroughbred_horses1.pdf
+Testosterone,Decanoate,Steroids,5.6,---,---,0.65,Basic,No,https://sobraf.org/wp-content/uploads/2020/09/Desregula%C3%A7%C3%A3o-do-Eixo-HPA-Detec%C3%A7%C3%A3o-de-testosterona-s%C3%A9rica.pdf
+Testosterone,Gel (Testogel/Androgel),Steroids,2.983333333,4.44,0.4166666667,---,Advanced,No,https://www.medirequests.com/pdfs/Olsson%20et%20al%202014t.pdf
+Testosterone,Test Base (Sublingual),Steroids,0.02569444444,"1,132",0.009722222222,---,Advanced,No,https://bpspubs.onlinelibrary.wiley.com/doi/full/10.1111/bcp.12887
+Boldenone,Cypionate,Steroids,---,---,---,---,---,---,Cloned settings from Testosterone Cypionate
+Estradiol,Topical (EstroGel),Steroids,1.5,2.16558,0.1666666667,0.616,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/9389778/
+https://www.estrogel.com/for-healthcare-providers/why-choose-estrogel/
+https://pubmed.ncbi.nlm.nih.gov/10465378/"
+Estradiol,Cypionate,Steroids,3.735416667,2.8,0.70125,---,Advanced,No,https://www.sciencedirect.com/science/article/abs/pii/S073170851831464X?via%3Dihub
+Estradiol,Valerate,Steroids,3.5,---,---,1,Basic,Yes - to more closely match graphs within recent study (n=24),"https://pubmed.ncbi.nlm.nih.gov/22257576/
+https://en.wikipedia.org/wiki/Estradiol_valerate#cite_note-Notelovitz-2012-43"
+Progesterone,Oral,Steroids,0.9491666667,169.53,0.0625,---,Advanced,Yes - to more closely match graphs within study,"https://www.dovepress.com/pharmacokinetics-of-hard-micronized-progesterone-capsules-via-vaginal--peer-reviewed-fulltext-article-DDDT
+https://www.dovepress.com/getfile_article_fulltext.php?filename=article_fulltext%2Fs204000%2F204624/img/DDDT_A_204624_T0005.jpg"
+Progesterone,Vaginal,Steroids,0.8608333333,12.3,0.25,---,Advanced,No,"https://www.dovepress.com/pharmacokinetics-of-hard-micronized-progesterone-capsules-via-vaginal--peer-reviewed-fulltext-article-DDDT
+https://www.dovepress.com/getfile_article_fulltext.php?filename=article_fulltext%2Fs204000%2F204624/img/DDDT_A_204624_T0005.jpg"
+T3 (Triiodothyronine),---,Steroids,0.9183333333,6.92,0.1041666667,---,Advanced,No,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5167556/
+Trenbolone,Enanthate,Steroids,11,---,---,0.71,Basic,No,https://www.sciencedirect.com/science/article/abs/pii/S002228602030452X
+Trenbolone,Acetate,Steroids,1.5,---,---,0.87,Basic,No,https://www.sciencedirect.com/science/article/abs/pii/S002228602030452X
+Trenbolone,Hexahydrobenzylcarbonate,Steroids,8,---,---,0.66,Basic,No,https://www.sciencedirect.com/science/article/abs/pii/S002228602030452X
+Trestolone Acetate (MENT),---,Steroids,0.1555555556,---,---,0.87,Basic,No,https://helda.helsinki.fi/server/api/core/bitstreams/10765da2-e1ff-4896-b15f-d2e9c8077e5a/content
+Masteron,Propionate,Steroids,2,---,---,0.84,Basic,No,https://en.wikipedia.org/wiki/Drostanolone_propionate#cite_note-Llewellyn2011-1
+Masteron,Enanthate,Steroids,4.5,---,---,0.73,Basic,No,Numerous sources but none of a high quality.
+Mesterolone (Proviron),---,Steroids,0.5208333333,12.4,0.06666666667,0.03,Advanced,No,https://resources.bayer.com.au/resources/uploads/PI/file9420.pdf
+Nandrolone (Deca/NPP),Phenylpropionate,Steroids,2.4,8.91465,1,0.67,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/9103484/
+https://paulogentil.com/pdf/Nandrolone%20Esters%20-%20Pharmacokinetics%20and%20Pharmacodynamics.pdf"
+Nandrolone (Deca/NPP),Decanoate,Steroids,10.2,3.99,1.833,0.73,Advanced,No,https://academic.oup.com/jcem/article/90/5/2624/2836761
+Boldenone Undecylenate (Equipoise),---,Steroids,5.125,1.098,6,0.63,Advanced,No,https://pubmed.ncbi.nlm.nih.gov/17348894/
+Dihydroboldenone (DHB),---,Steroids,9,---,---,1,Basic,Yes,Numerous sources but none of a high quality.
+Primobolan,Oral,Steroids,0.2083,---,---,0.88,Basic,No,Numerous sources but none of a high quality.
+Primobolan,Injectable,Steroids,10.5,---,---,0.73,Basic,Yes,https://books.google.co.uk/books?id=w4ZUJAdleTsC&pg=PA358&redir_esc=y#v=onepage&q&f=false
+Halotestin,---,Steroids,0.083333,800,0.075,0.57,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/4009439/ (data available in full paper)
+Estimated first-pass loss of fluoxymesterone is 43%"
+Anadrol,---,Steroids,0.3326388,37.6,0.1458333,0.95,Advanced,No,https://www.academia.edu/74246708/Validation_of_the_determination_of_oxymetholone_in_human_plasma_analysis_using_gas_chromatography_mass_spectrometry_Application_to_pharmacokinetic_studies
+Dianabol,---,Steroids,0.21875,---,---,0.95,Basic,"Yes, to match other orals with tmax etc","https://www.bionity.com/en/encyclopedia/Methandrostenolone.html
+No reliable bioavailability data"
+Turinabol,---,Steroids,0.666667,---,---,1,Basic,"Yes, to match other orals with tmax etc","https://pubmed.ncbi.nlm.nih.gov/1798729/
+https://www.bionity.com/en/encyclopedia/4-Chlorodehydromethyltestosterone.html"
+Winstrol,Oral,Steroids,0.375,---,---,1,Basic,"Yes, to match other orals with tmax etc","https://books.google.co.uk/books?id=w4ZUJAdleTsC&pg=PA358&redir_esc=y#v=onepage&q&f=false
+https://www.ebi.ac.uk/chebi/searchId.do?printerFriendlyView=true&locale=null&chebiId=9249&viewTermLineage=null&structureView=&"
+Winstrol,Injectable,Steroids,3.42,8.12,7,1,Advanced,Yes,https://pubmed.ncbi.nlm.nih.gov/17348894/
+Anavar,---,Steroids,0.2791666,772,0.06666667,0.625,Advanced,Yes,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7134583/
+Superdrol,---,Steroids,0.4166667,---,---,0.5,Basic,Yes,https://en.wikipedia.org/wiki/Methasterone
+HCG (100 IU ≈ 0.01 mg / 10 μg),---,Peptides,1.9625,"2,072",1,0.45,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8301557/
+https://pubmed.ncbi.nlm.nih.gov/12470572/"
+Human Growth Hormone (HGH) (1mg ≈ 3 IU),---,Peptides,0.1722222222,622.9,0.22083333,0.63,Advanced,No,"https://www.nature.com/articles/pr198896
+https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2014216/"
+Semaglutide,Injections (Ozempic/Wegovy),Peptides,6.5,2879.1,1.25,0.89,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7854449/
+https://link.springer.com/article/10.1007/s13300-019-0581-y"
+Semaglutide,Oral (Rybelsus),Peptides,0.54,232.38,0.059027778,0.008,Advanced,"Yes, to match injectable levels","https://www.ema.europa.eu/en/documents/assessment-report/rybelsus-epar-public-assessment-report_en.pdf
+https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8505367/"
+Tirzepatide (Mounjaro),---,Peptides,4.8625,"5,826.67",1.5,0.8,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9268041/
+https://www.ncbi.nlm.nih.gov/books/NBK585056/"
+Retatrutide,---,Peptides,6.1388888,11495.37037,1.681944458,0.8,Advanced,No,"https://www.cell.com/cell-metabolism/pdfExtended/S1550-4131(22)00312-6
+No good source for bioavailability"
+Mazdutide,---,Peptides,18.1,7348.3333,3.01458,---,Advanced,No,"https://pmc.ncbi.nlm.nih.gov/articles/PMC9561728/
+Half life range 7.3–44.8 days. Assuming log-normal distribution. Estimated mean of 18.1 days using Geometric Mean. May not be accurate."
+DNP,---,Pharmaceuticals/Chemicals,3.69916,0.04166666667,0.009411764706,1,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6468406/
+estimates from Figure 4
+https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4534549/
+No good source for bioavailability"
+Arimidex,---,Pharmaceuticals/Chemicals,1.95,3930,0.04166666667,0.8,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/19470631/
+https://watermark.silverchair.com/jcem2975.pdf?token=AQECAHi208BE49Ooan9kkhW_Ercy7Dm3ZL_9Cf3qfKAc485ysgAAA08wggNLBgkqhkiG9w0BBwagggM8MIIDOAIBADCCAzEGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM8CERv9ZprOhwW3-KAgEQgIIDAjnDaok9E5iTfdMwoiudZPs2PGMhLjicSFPKcQp7809bnJYGaEnhU1ZaOw3RvmZqIbm1GmlPWcJ2HFbgGKFzmd3M5hoUqpTTN5oyD0lqgLgFaPh5_VKwNcwoxyHtamqdnI9BsJv7lGsRWPpvlrn--iKIg-5uYocWjR-3XKQ7X3mAdpKF0TUGLxqWJfo1KwOC1c0ZrtclILn8Gvc65pZfvozx--1k6XiV83oHBaCtLF2Hf0Ad-h474DmYR5sjse7cdmPEweix2mh0uJmFwkgSDt4_LsxvVv7mmcSAe14hfoBWRUBuqH1l7_u17JSVjvBE8Akon77fFtC_sJLVWxtGmnEodMY13UfZwNmqxplXB7VF-8fUk9SWjt9O1ibiZX5kp_fIaVINPksVCcN6mj-eMAPyds9ClByONUuu3gpaksNmv36jASd2rjeVnYjMuR4jRWYZw5nfF2keKm5I4zKQKnWGeHSuz_txLILpRp5mC8qhzMMfxgAiymONOayN5usZP76kDhpUrwrjvENvgfVt4IeJJVXI9gRgnW0JrQh2xGfEkEnyWoi35bVhKuJEx9J0VBx41J10rigBkuVmvIriykjShM7t5TaWvMaPWTgSn3TBRdxhwu1AZeqyplQQfy_eHgwbt1w1NI7bEGJ1JteBVgwGqpWlN4y8laqnJ2I7PAzZ84vm1j_RhtFSbsNJb4x1-ylZ2pyxphj8EXGk5Eu61hM68PolqoVFS3pCgoKVjO3S68XzmODiZ6jUr7NZMF1pP32ao8qMzDpmCLjvAaHLeUpzbk3sMRkPZ2OD07ZVsN1J1TyFMrd2Nm4qbe26blzBRZWvZusBLH1fvRAWOhivGEB-S23v1f_nZ80mWWqhu42zHWpfXWMVy4JqecsZNlMBPmHXzkcX7ODry1xRt548zEPRu63UscIoRCTelz8__UPfHiVZLxFj_fLzAitU6sLe8_D3AiGigKh-gc90KKfVCbNgmoeHVyvNbYNJ_snMfljRl7ce7zt3yjzozCw2FZ04mp5f
+https://www.sciencedirect.com/topics/medicine-and-dentistry/anastrozole"
+Aromasin,---,Pharmaceuticals/Chemicals,0.945833333,57.6,0.059375,0.05,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1884784/
+https://pubmed.ncbi.nlm.nih.gov/20678561/"
+Clenbuterol (Oral),---,Pharmaceuticals/Chemicals,1.106666667,0.333,0.1083333333,n/a,Advanced,No,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4694390/
+Nolvadex (Tamoxifen),---,Pharmaceuticals/Chemicals,1.975,200,0.3441666667,0.15,Advanced,No,"https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21109_Nolvadex_biopharmr.pdf
+https://www.accessdata.fda.gov/drugsatfda_docs/label/1998/17970.pdf
+https://pdf.sciencedirectassets.com/271326/1-s2.0-S0015028286X63006/1-s2.0-S0015028216495749/main.pdf?X-Amz-Security-Token=IQoJb3JpZ2luX2VjENf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJGMEQCIDsB8SNWf5tK1yfQf7ja8uzHu3DNtFjnY8336B%2FITGc5AiA2OXLf4j%2FS8yal91FcsRAWAUYWNfjnLalr%2Bple%2BzRgCyq8BQiw%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F8BEAUaDDA1OTAwMzU0Njg2NSIMx%2FFWoKtAxTj%2BvJgjKpAFqiHm27EVwJ%2F5FmFwo2pgeIRgX4%2BRJdSA52SzpauZHh3RAJryE95bakqxqDnCZuWlQe%2FOP4WYNmcA%2FV5wOpKHqV4BJxw0%2FMIrZ5pXLndENeWF5KEUgW2Pr7UmwgDFOB8gL%2BWniLrlCayyHai0wyKnEYxDwMPV%2B1LKr%2FRTgVAyKOhLBE9IoHcrhKxaXydRdMrpYrlUZBh3y903sWhBJTr7cGHE%2FdIa5DEAe%2FgAyUYr3IM9p68GLVYiH%2BuBE5KqV2q4kBg3w0ZgznSta0XPpk%2FPaD2sMWZUE8r6u8Qf5B9CH2kMFXmTyLmUi%2B2DhtwlIGjmMy%2FbH1J7uyoLWzvXhbMX4C2h9y9z1dzEEq%2BYhalGKezUJROqrFiy55VR6c%2FhvCR4Zz6RCv%2Btk82UDLgDig%2F58xlIYNHdGcB71Q5ls%2BHIQf3ubXOq%2FvExLVvlwGKF%2Fofjq0q%2F3SOCcORjwFk0YNgIegguCxG4PuzyyosF1tff3oCFYTgBVkiIctLjTv8Z8WUCTE6lGxFa6cJog4l3jCoTx5ISCl4EQKr0RRloWhaA1ixC9a0vtc0NUjB%2Fvd7i3xClF%2FsCePvPKR5JOIYd%2BLsZArXLPJHxPeGd62Iz1kxGt5aEDLujddlz1mRWLDy4ItxV%2F6RYOySpLndNxAGulfuwxkyfQkZ3hcs%2B9t8MsDEm5sib5NUBEyet6yV0luA%2FlMDkW1WU6jcdFYKWmq7UaaH1uUy4VXE6neiJ1AJziHQDWrw77K8FQwAiuDaZrFca%2Bwtvh0EQJAhniCEYRD1vfomAcBCv0rqSulwhV%2BtI3brNuHZbtjBCn9C%2F0MJnMxlRaIlFjFNOtq8io2zuyqZcpScGqNFMN8GB7D1wa%2FpeRejdvIw86W6rgY6sgHcXV9kbtVtfcrK7pLplIFece58KvQ4OuMO%2B%2B%2BMET%2Fy%2BgKWW%2FiTw%2BEBDCKtpocHtm2mvt9GG1%2BGj%2B%2Ffqzi93Wup%2FdTz%2Bj%2BoDXM0DYwSIyQ2TJXFJ2k6NTQYuNo5HEZ9yDlKmyXrt5ymNDBk%2FW9%2FAYAzmU1qJYCIdVgRIgTFywjgRBqKTks8c3QxzLvAD5zULWQdalRjBlOpQoIZ5Zv1hHYKhpDftn4v0RktkBPTg7qoFX%2F2&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20240215T235011Z&X-Amz-SignedHeaders=host&X-Amz-Expires=300&X-Amz-Credential=ASIAQ3PHCVTYWBT4WLTQ%2F20240215%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=13a9a1d5a8f006fb4ca884dd2e4d549716f2ecb22de1f185d36d45f4601bbacf&hash=fc69fceb06729bd63653224be1650afa18570d956020b4e7b388898706494f97&host=68042c943591013ac2b2430a89b270f6af2c76d8dfd086a07176afe7c76c2c61&pii=S0015028216495749&tid=spdf-b1caa65b-b9e3-499a-b340-91d9e5e78e2b&sid=48c24cfb817ca4429c9b75371bfc1dc92010gxrqb&type=client&tsoh=d3d3LnNjaWVuY2VkaXJlY3QuY29t&ua=1d005b51565352530054&rr=856173a08eb76515&cc=gb"
+Clomid,---,Pharmaceuticals/Chemicals,5,40,0.2083333333,0.95,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/19033451/
+https://www.chemeurope.com/en/encyclopedia/Clomifene.html"
+Cabergoline,---,Pharmaceuticals/Chemicals,3.583333333,4.03,0.083,0.465,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/12844325/
+https://sci-hub.ru/https://pubmed.ncbi.nlm.nih.gov/12844325/
+https://pharmacoj.com/ojs/index.php/Medph/article/download/46/21"
+Letrozole,---,Pharmaceuticals/Chemicals,1.389583333,45.684,0.0775,n/a,Advanced,No,https://pubmed.ncbi.nlm.nih.gov/16229115/
+Nebivolol,---,Pharmaceuticals/Chemicals,0.7054166667,11.6,0.1295833333,0.54,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/24845234/
+https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4576779/"
+Telmistartan,---,Pharmaceuticals/Chemicals,0.9708333333,770.0625,0.07083333333,0.43,Advanced,No,"https://pubmed.ncbi.nlm.nih.gov/17009837/
+https://pubmed.ncbi.nlm.nih.gov/11185629/"
+Tadalafil,---,Pharmaceuticals/Chemicals,0.7083333333,"1,725",0.1041666667,n/a,Advanced,No,https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1885023/
+Ostarine (MK-2866 / Enobosarm),---,Sarms,1,---,---,1,Basic,"Yes, to match levels of LGD (with better pharmacokinetic data) at similar standard dosing (5mg LGD and 15mg Ostarine)","https://www.sciencedirect.com/science/article/abs/pii/S0022286019310646
+https://pubmed.ncbi.nlm.nih.gov/24074268/"
+Ligandrol (LGD-4033),---,Sarms,1.25,498,0.128205128,n/a,Advanced,No,"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4111291/
+https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4111291/figure/fig1/
+Estimated tmax and cmax from 1mg dosage using graph by measuring pixels."
+Andarine (S4),---,Sarms,0.1625,513.45,0.03055555556,n/a,Advanced,No,"https://www.sciencedirect.com/science/article/abs/pii/S0022286019310646
+https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=osu1070476461&disposition=inline
+In dogs so likely inaccurate. Dosage converted using: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4804402/"
+Testolone (RAD-140),---,Sarms,1.8625,447,0.25,n/a,Advanced,No,https://pubmed.ncbi.nlm.nih.gov/34565686/
+Cardarine (GW-501516),---,Sarms,0.8333333333,---,---,1,Basic,"Yes, to more closely match levels of other SARMs","https://go.drugbank.com/drugs/DB05416
+https://www.mitobridge.com/images/resources/SelectivePPARModulatorsImproveMitochondrialFunction_PotentialTrea....pdf
+No good source for half life."
+S-23,---,Sarms,0.1666666667,---,---,1,Basic,"Yes, to more closely match levels of other SARMs","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2630904/
+https://www.sciencedirect.com/science/article/abs/pii/S0378111923002317
+No good sources"
