@@ -215,6 +215,64 @@ async fn spawn_test_server() -> (String, DatabaseConnection) {
 }
 
 #[tokio::test]
+async fn test_forward_auth_guards_mutations() {
+    async fn ok() -> &'static str {
+        "ok"
+    }
+
+    let app = axum::Router::new()
+        .route("/mutate", axum::routing::post(ok))
+        .route("/read", axum::routing::get(ok))
+        .route("/plot", axum::routing::post(ok))
+        .layer(axum::middleware::from_fn(
+            pharma_db::middlewares::auth::require_admin,
+        ));
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base_url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let client = reqwest::Client::new();
+
+    // Mutations need the admin group.
+    let res = client
+        .post(format!("{base_url}/mutate"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::FORBIDDEN);
+
+    let res = client
+        .post(format!("{base_url}/mutate"))
+        .header("Remote-Groups", "admins,food-admin")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::FORBIDDEN);
+
+    let res = client
+        .post(format!("{base_url}/mutate"))
+        .header("Remote-Groups", "admins, pharma-admin")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+
+    // Reads and read-only simulations stay public.
+    let res = client.get(format!("{base_url}/read")).send().await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+
+    let res = client
+        .post(format!("{base_url}/plot"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+}
+
+#[tokio::test]
 async fn test_health() {
     let (base_url, _db) = spawn_test_server().await;
     let client = reqwest::Client::new();

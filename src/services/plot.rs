@@ -1,7 +1,7 @@
-use std::collections::BTreeMap;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement,
 };
+use std::collections::BTreeMap;
 
 use crate::models::plot::{
     CyclePlotPoint, CyclePlotRequest, CyclePlotResponse, CycleRegimenItem, CycleSummary, DoseEvent,
@@ -192,7 +192,9 @@ pub async fn simulate_cycle(
     req: CyclePlotRequest,
 ) -> Result<CyclePlotResponse, DbErr> {
     if req.regimens.is_empty() {
-        return Err(DbErr::Custom("At least one regimen item is required".into()));
+        return Err(DbErr::Custom(
+            "At least one regimen item is required".into(),
+        ));
     }
 
     // 1. Resolve each regimen item
@@ -474,7 +476,11 @@ async fn resolve_regimen_item(
         }
     }
 
-    doses.sort_by(|a, b| a.day.partial_cmp(&b.day).unwrap_or(std::cmp::Ordering::Equal));
+    doses.sort_by(|a, b| {
+        a.day
+            .partial_cmp(&b.day)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
     Ok(ResolvedRegimen {
         label,

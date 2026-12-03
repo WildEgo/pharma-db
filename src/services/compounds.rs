@@ -1,16 +1,19 @@
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement,
+    TransactionTrait,
 };
 
 use crate::{
     models::{
         PaginationMeta,
         compound::{
-            CompoundDetail, CompoundQueryParams, CompoundSortField, CompoundSummary,
-            FormulationBrief, PaginatedCompounds, SortOrder,
+            CompoundCreateRequest, CompoundDetail, CompoundQueryParams, CompoundSortField,
+            CompoundSummary, CompoundUpdateRequest, FormulationBrief, PaginatedCompounds,
+            SortOrder,
         },
     },
-    utils::fts_query,
+    services::MutationError,
+    utils::{fts_query, validate_locales, validate_name, validate_slug},
 };
 
 #[derive(Debug, FromQueryResult)]
@@ -324,4 +327,277 @@ pub async fn get_by_id(
         aliases,
         formulations,
     }))
+}
+
+pub async fn create(
+    db: &DatabaseConnection,
+    locale: &str,
+    req: CompoundCreateRequest,
+) -> Result<CompoundDetail, MutationError> {
+    let slug = validate_slug(&req.slug).map_err(MutationError::Invalid)?;
+    let name = validate_name(&req.name, "name").map_err(MutationError::Invalid)?;
+    if let Some(locales) = &req.locales {
+        validate_locales(locales).map_err(MutationError::Invalid)?;
+    }
+    let aliases = normalize_aliases(req.aliases.as_deref())?;
+
+    let tx = db.begin().await?;
+
+    if !category_exists(&tx, req.category_id).await? {
+        return Err(MutationError::Invalid(format!(
+            "Category {} not found",
+            req.category_id
+        )));
+    }
+    if slug_exists(&tx, &slug, None).await? {
+        return Err(MutationError::Conflict(format!(
+            "A compound with slug '{slug}' already exists"
+        )));
+    }
+
+    let inserted = tx
+        .execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "INSERT INTO compounds (category_id, slug) VALUES (?1, ?2)",
+            [req.category_id.into(), slug.into()],
+        ))
+        .await?;
+    let id = inserted.last_insert_id() as i64;
+
+    upsert_locale(&tx, id, "en", &name).await?;
+    if let Some(locales) = &req.locales {
+        for (locale, locale_name) in locales {
+            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
+        }
+    }
+    insert_aliases(&tx, id, &aliases).await?;
+    rebuild_fts(&tx, &["compound_locales_fts", "compound_aliases_fts"]).await?;
+
+    tx.commit().await?;
+
+    get_by_id(db, locale, &id.to_string())
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Compound {id} not found")))
+}
+
+pub async fn update(
+    db: &DatabaseConnection,
+    locale: &str,
+    id_or_slug: &str,
+    req: CompoundUpdateRequest,
+) -> Result<CompoundDetail, MutationError> {
+    let id = resolve_id(db, id_or_slug)
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Compound '{id_or_slug}' not found")))?;
+
+    let slug = match req.slug.as_deref() {
+        Some(raw) => Some(validate_slug(raw).map_err(MutationError::Invalid)?),
+        None => None,
+    };
+    let name = match req.name.as_deref() {
+        Some(raw) => Some(validate_name(raw, "name").map_err(MutationError::Invalid)?),
+        None => None,
+    };
+    if let Some(locales) = &req.locales {
+        validate_locales(locales).map_err(MutationError::Invalid)?;
+    }
+    let aliases = match req.aliases.as_deref() {
+        Some(values) => Some(normalize_aliases(Some(values))?),
+        None => None,
+    };
+
+    let tx = db.begin().await?;
+
+    if let Some(slug) = &slug
+        && slug_exists(&tx, slug, Some(id)).await?
+    {
+        return Err(MutationError::Conflict(format!(
+            "A compound with slug '{slug}' already exists"
+        )));
+    }
+    if let Some(category_id) = req.category_id
+        && !category_exists(&tx, category_id).await?
+    {
+        return Err(MutationError::Invalid(format!(
+            "Category {category_id} not found"
+        )));
+    }
+
+    tx.execute_raw(Statement::from_sql_and_values(
+        DatabaseBackend::Sqlite,
+        "UPDATE compounds SET slug = COALESCE(?1, slug), category_id = COALESCE(?2, category_id) WHERE id = ?3",
+        [slug.into(), req.category_id.into(), id.into()],
+    ))
+    .await?;
+
+    if let Some(name) = &name {
+        upsert_locale(&tx, id, "en", name).await?;
+    }
+    if let Some(locales) = &req.locales {
+        for (locale, locale_name) in locales {
+            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
+        }
+    }
+    if let Some(aliases) = &aliases {
+        tx.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "DELETE FROM compound_aliases WHERE compound_id = ?1",
+            [id.into()],
+        ))
+        .await?;
+        insert_aliases(&tx, id, aliases).await?;
+    }
+
+    rebuild_fts(&tx, &["compound_locales_fts", "compound_aliases_fts"]).await?;
+    tx.commit().await?;
+
+    get_by_id(db, locale, &id.to_string())
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Compound {id} not found")))
+}
+
+pub async fn delete(db: &DatabaseConnection, id_or_slug: &str) -> Result<(), MutationError> {
+    let id = resolve_id(db, id_or_slug)
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Compound '{id_or_slug}' not found")))?;
+
+    let tx = db.begin().await?;
+
+    let deleted = tx
+        .execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "DELETE FROM compounds WHERE id = ?1",
+            [id.into()],
+        ))
+        .await?;
+    if deleted.rows_affected() == 0 {
+        return Err(MutationError::NotFound(format!("Compound {id} not found")));
+    }
+
+    // Formulations cascade with the compound, so their locale index goes stale too.
+    rebuild_fts(
+        &tx,
+        &[
+            "compound_locales_fts",
+            "compound_aliases_fts",
+            "formulation_locales_fts",
+        ],
+    )
+    .await?;
+    tx.commit().await?;
+
+    Ok(())
+}
+
+async fn resolve_id(db: &DatabaseConnection, id_or_slug: &str) -> Result<Option<i64>, DbErr> {
+    let row = if !id_or_slug.is_empty() && id_or_slug.chars().all(|c| c.is_ascii_digit()) {
+        let id: i64 = id_or_slug.parse().unwrap_or_default();
+        db.query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT id FROM compounds WHERE id = ?1",
+            [id.into()],
+        ))
+        .await?
+    } else {
+        db.query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT id FROM compounds WHERE slug = ?1",
+            [id_or_slug.into()],
+        ))
+        .await?
+    };
+
+    row.map(|row| row.try_get("", "id")).transpose()
+}
+
+async fn category_exists<C: ConnectionTrait>(conn: &C, category_id: i64) -> Result<bool, DbErr> {
+    let row = conn
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT 1 FROM categories WHERE id = ?1",
+            [category_id.into()],
+        ))
+        .await?;
+    Ok(row.is_some())
+}
+
+async fn slug_exists<C: ConnectionTrait>(
+    conn: &C,
+    slug: &str,
+    exclude_id: Option<i64>,
+) -> Result<bool, DbErr> {
+    let row = conn
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT 1 FROM compounds WHERE slug = ?1 AND id != COALESCE(?2, -1)",
+            [slug.into(), exclude_id.into()],
+        ))
+        .await?;
+    Ok(row.is_some())
+}
+
+async fn upsert_locale<C: ConnectionTrait>(
+    conn: &C,
+    compound_id: i64,
+    locale: &str,
+    name: &str,
+) -> Result<(), DbErr> {
+    conn.execute_raw(Statement::from_sql_and_values(
+        DatabaseBackend::Sqlite,
+        "INSERT INTO compound_locales (compound_id, locale, name) VALUES (?1, ?2, ?3)
+         ON CONFLICT(compound_id, locale) DO UPDATE SET name = excluded.name",
+        [compound_id.into(), locale.into(), name.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+async fn insert_aliases<C: ConnectionTrait>(
+    conn: &C,
+    compound_id: i64,
+    aliases: &[String],
+) -> Result<(), DbErr> {
+    for alias in aliases {
+        conn.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "INSERT INTO compound_aliases (compound_id, alias) VALUES (?1, ?2)",
+            [compound_id.into(), alias.clone().into()],
+        ))
+        .await?;
+    }
+    Ok(())
+}
+
+/// External-content FTS5 tables must be rebuilt after their content table is
+/// rewritten, otherwise search keeps returning stale tokens.
+async fn rebuild_fts<C: ConnectionTrait>(conn: &C, tables: &[&str]) -> Result<(), DbErr> {
+    for table in tables {
+        conn.execute_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            format!("INSERT INTO {table}({table}) VALUES('rebuild')"),
+        ))
+        .await?;
+    }
+    Ok(())
+}
+
+fn normalize_aliases(aliases: Option<&[String]>) -> Result<Vec<String>, MutationError> {
+    let mut result: Vec<String> = Vec::new();
+
+    for alias in aliases.unwrap_or_default() {
+        let alias = alias.trim();
+        if alias.is_empty() {
+            continue;
+        }
+        if alias.len() > 120 {
+            return Err(MutationError::Invalid(
+                "each alias must be at most 120 characters".into(),
+            ));
+        }
+        if !result.iter().any(|existing| existing == alias) {
+            result.push(alias.to_string());
+        }
+    }
+
+    Ok(result)
 }

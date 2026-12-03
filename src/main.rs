@@ -11,6 +11,7 @@ use axum::{
 use pharma_db::{
     database, logging,
     middlewares::{
+        auth::require_admin,
         cache::cache_headers,
         locale::{Locale, locale_middleware},
     },
@@ -18,12 +19,14 @@ use pharma_db::{
         PaginationMeta,
         category::CategoryResponse,
         compound::{
-            CompoundDetail, CompoundQueryParams, CompoundSortField, CompoundSummary,
-            FormulationBrief, PaginatedCompounds, SortOrder,
+            CompoundCreateRequest, CompoundDetail, CompoundQueryParams, CompoundSortField,
+            CompoundSummary, CompoundUpdateRequest, FormulationBrief, PaginatedCompounds,
+            SortOrder,
         },
         formulation::{
-            CompoundReference, FormulationDetails, FormulationQueryParams, FormulationResponse,
-            FormulationSortField, ModelReference, PaginatedFormulations, ValueWithUnit,
+            CompoundReference, FormulationCreateRequest, FormulationDetails,
+            FormulationQueryParams, FormulationResponse, FormulationSortField,
+            FormulationUpdateRequest, ModelReference, PaginatedFormulations, ValueWithUnit,
         },
         model::ModelResponse,
         plot::{
@@ -33,7 +36,7 @@ use pharma_db::{
         },
         source::{PaginatedSources, SourceQueryParams, SourceResponse},
     },
-    services::{categories, compounds, formulations, models, plot, sources},
+    services::{MutationError, categories, compounds, formulations, models, plot, sources},
 };
 use scalar_api_reference::axum::router;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
@@ -54,6 +57,7 @@ struct AppState {
 enum AppError {
     NotFound(String),
     BadRequest(String),
+    Conflict(String),
     Internal(String),
 }
 
@@ -62,6 +66,7 @@ impl IntoResponse for AppError {
         let (status, message) = match self {
             AppError::NotFound(msg) => (StatusCode::NOT_FOUND, msg),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
+            AppError::Conflict(msg) => (StatusCode::CONFLICT, msg),
             AppError::Internal(msg) => {
                 error!(error = %msg, "internal error");
                 (
@@ -82,7 +87,27 @@ impl From<sea_orm::error::DbErr> for AppError {
                 AppError::NotFound("Resource not found".into())
             }
             sea_orm::error::DbErr::Custom(msg) => AppError::BadRequest(msg),
-            _ => AppError::Internal(err.to_string()),
+            other => {
+                let message = other.to_string();
+                if message.contains("UNIQUE constraint failed") {
+                    AppError::Conflict("Resource already exists".into())
+                } else if message.contains("FOREIGN KEY constraint failed") {
+                    AppError::BadRequest("Referenced resource does not exist".into())
+                } else {
+                    AppError::Internal(message)
+                }
+            }
+        }
+    }
+}
+
+impl From<MutationError> for AppError {
+    fn from(err: MutationError) -> Self {
+        match err {
+            MutationError::NotFound(msg) => AppError::NotFound(msg),
+            MutationError::Invalid(msg) => AppError::BadRequest(msg),
+            MutationError::Conflict(msg) => AppError::Conflict(msg),
+            MutationError::Db(err) => AppError::from(err),
         }
     }
 }
@@ -252,6 +277,91 @@ async fn get_compound(
         .ok_or_else(|| AppError::NotFound(format!("Compound '{id}' not found")))
 }
 
+/// Create a compound with its category, localized names and aliases.
+#[utoipa::path(
+    post,
+    path = "/compounds",
+    operation_id = "compounds.create",
+    description = "Create a compound. The slug must be unique and the category must exist.",
+    tag = "Compounds",
+    request_body = CompoundCreateRequest,
+    params(
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
+    ),
+    responses(
+        (status = 201, description = "The compound was created", body = CompoundDetail),
+        (status = 400, description = "Invalid payload or unknown category"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 409, description = "The slug is already in use"),
+    ),
+)]
+async fn create_compound(
+    State(state): State<Arc<AppState>>,
+    locale: Locale,
+    ApiJson(payload): ApiJson<CompoundCreateRequest>,
+) -> Result<(StatusCode, Json<CompoundDetail>), AppError> {
+    let compound = compounds::create(&state.db, locale.as_str(), payload).await?;
+    Ok((StatusCode::CREATED, Json(compound)))
+}
+
+/// Update a compound; omitted fields keep their current value.
+#[utoipa::path(
+    patch,
+    path = "/compounds/{id}",
+    operation_id = "compounds.update",
+    description = "Update a compound by id or slug. Omitted fields keep their value; `locales` entries are added or updated, while `aliases` replaces its previous set.",
+    tag = "Compounds",
+    request_body = CompoundUpdateRequest,
+    params(
+        ("id" = String, Path, description = "Compound ID or slug"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
+    ),
+    responses(
+        (status = 200, description = "The updated compound", body = CompoundDetail),
+        (status = 400, description = "Invalid payload or unknown category"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 404, description = "Compound not found"),
+        (status = 409, description = "The slug is already in use"),
+    ),
+)]
+async fn update_compound(
+    State(state): State<Arc<AppState>>,
+    locale: Locale,
+    Path(id): Path<String>,
+    ApiJson(payload): ApiJson<CompoundUpdateRequest>,
+) -> Result<Json<CompoundDetail>, AppError> {
+    Ok(Json(
+        compounds::update(&state.db, locale.as_str(), &id, payload).await?,
+    ))
+}
+
+/// Delete a compound and everything that belongs to it.
+#[utoipa::path(
+    delete,
+    path = "/compounds/{id}",
+    operation_id = "compounds.delete",
+    description = "Delete a compound by id or slug. Its formulations, locales and aliases are removed with it.",
+    tag = "Compounds",
+    params(
+        ("id" = String, Path, description = "Compound ID or slug"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+    ),
+    responses(
+        (status = 204, description = "The compound was deleted"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 404, description = "Compound not found"),
+    ),
+)]
+async fn delete_compound(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> Result<StatusCode, AppError> {
+    compounds::delete(&state.db, &id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// List all formulations belonging to a compound.
 #[utoipa::path(
     get,
@@ -351,6 +461,89 @@ async fn get_formulation(
     .await?
     .map(Json)
     .ok_or_else(|| AppError::NotFound(format!("Formulation {id} not found")))
+}
+
+/// Create a formulation for a compound.
+#[utoipa::path(
+    post,
+    path = "/formulations",
+    operation_id = "formulations.create",
+    description = "Create a pharmacokinetic formulation. The compound must exist; `half_life_days` must be positive and `bioavailability` between 0 and 1.",
+    tag = "Formulations",
+    request_body = FormulationCreateRequest,
+    params(
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
+    ),
+    responses(
+        (status = 201, description = "The formulation was created", body = FormulationResponse),
+        (status = 400, description = "Invalid payload or unknown compound"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+    ),
+)]
+async fn create_formulation(
+    State(state): State<Arc<AppState>>,
+    locale: Locale,
+    ApiJson(payload): ApiJson<FormulationCreateRequest>,
+) -> Result<(StatusCode, Json<FormulationResponse>), AppError> {
+    let formulation = formulations::create(&state.db, locale.as_str(), payload).await?;
+    Ok((StatusCode::CREATED, Json(formulation)))
+}
+
+/// Update a formulation; omitted fields keep their value, `null` clears.
+#[utoipa::path(
+    patch,
+    path = "/formulations/{id}",
+    operation_id = "formulations.update",
+    description = "Update a formulation. Omitted fields keep their value; an explicit `null` clears a nullable column.",
+    tag = "Formulations",
+    request_body = FormulationUpdateRequest,
+    params(
+        ("id" = i64, Path, description = "Formulation ID"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
+    ),
+    responses(
+        (status = 200, description = "The updated formulation", body = FormulationResponse),
+        (status = 400, description = "Invalid payload or unknown compound"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 404, description = "Formulation not found"),
+    ),
+)]
+async fn update_formulation(
+    State(state): State<Arc<AppState>>,
+    locale: Locale,
+    Path(id): Path<i64>,
+    ApiJson(payload): ApiJson<FormulationUpdateRequest>,
+) -> Result<Json<FormulationResponse>, AppError> {
+    Ok(Json(
+        formulations::update(&state.db, locale.as_str(), id, payload).await?,
+    ))
+}
+
+/// Delete a formulation and its localized names and source links.
+#[utoipa::path(
+    delete,
+    path = "/formulations/{id}",
+    operation_id = "formulations.delete",
+    description = "Delete a formulation and its localized names and source links.",
+    tag = "Formulations",
+    params(
+        ("id" = i64, Path, description = "Formulation ID"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+    ),
+    responses(
+        (status = 204, description = "The formulation was deleted"),
+        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 404, description = "Formulation not found"),
+    ),
+)]
+async fn delete_formulation(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<i64>,
+) -> Result<StatusCode, AppError> {
+    formulations::delete(&state.db, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Debug, Deserialize)]
@@ -496,8 +689,14 @@ async fn list_sources(
         list_categories,
         list_compounds,
         get_compound,
+        create_compound,
+        update_compound,
+        delete_compound,
         list_compound_formulations,
         list_formulations,
+        create_formulation,
+        update_formulation,
+        delete_formulation,
         get_formulation,
         get_formulation_sources,
         plot_formulation,
@@ -510,6 +709,10 @@ async fn list_sources(
         CategoryResponse,
         CompoundSummary,
         CompoundDetail,
+        CompoundCreateRequest,
+        CompoundUpdateRequest,
+        FormulationCreateRequest,
+        FormulationUpdateRequest,
         FormulationBrief,
         PaginatedCompounds,
         CompoundSortField,
@@ -567,14 +770,27 @@ async fn main() -> Result<()> {
         .route("/health", get(health))
         .route("/openapi.json", get(openapi))
         .route("/categories", get(list_categories))
-        .route("/compounds", get(list_compounds))
-        .route("/compounds/{id}", get(get_compound))
+        .route("/compounds", get(list_compounds).post(create_compound))
+        .route(
+            "/compounds/{id}",
+            get(get_compound)
+                .patch(update_compound)
+                .delete(delete_compound),
+        )
         .route(
             "/compounds/{id}/formulations",
             get(list_compound_formulations),
         )
-        .route("/formulations", get(list_formulations))
-        .route("/formulations/{id}", get(get_formulation))
+        .route(
+            "/formulations",
+            get(list_formulations).post(create_formulation),
+        )
+        .route(
+            "/formulations/{id}",
+            get(get_formulation)
+                .patch(update_formulation)
+                .delete(delete_formulation),
+        )
         .route("/formulations/{id}/sources", get(get_formulation_sources))
         .route("/formulations/{id}/plot", get(plot_formulation))
         .route("/plot", post(simulate_cycle_plot))
@@ -598,6 +814,7 @@ async fn main() -> Result<()> {
                 .on_failure(DefaultOnFailure::new().level(Level::WARN)),
         )
         .layer(axum::middleware::from_fn(cache_headers))
+        .layer(axum::middleware::from_fn(require_admin))
         .layer(CompressionLayer::new())
         .with_state(state)
         .merge(router(

@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -66,4 +68,30 @@ pub enum SortOrder {
     #[default]
     Asc,
     Desc,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct CompoundCreateRequest {
+    /// URL-friendly unique identifier, e.g. `testosterone-cypionate`.
+    pub slug: String,
+    /// Category id from `GET /categories`.
+    pub category_id: i64,
+    /// Name stored as the `en` locale.
+    pub name: String,
+    /// Additional localized names, e.g. `{"pt": "Testosterona"}`.
+    pub locales: Option<HashMap<String, String>>,
+    /// Trade names and synonyms; the full list is searchable.
+    pub aliases: Option<Vec<String>>,
+}
+
+/// All fields are optional; omitted fields keep their current value. `locales`
+/// entries are added or updated, while `aliases` replaces its previous set.
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct CompoundUpdateRequest {
+    pub slug: Option<String>,
+    pub category_id: Option<i64>,
+    /// Updates the `en` locale name.
+    pub name: Option<String>,
+    pub locales: Option<HashMap<String, String>>,
+    pub aliases: Option<Vec<String>>,
 }

@@ -1,7 +1,9 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::{PaginationMeta, compound::SortOrder, source::SourceResponse};
+use super::{PaginationMeta, compound::SortOrder, double_option, source::SourceResponse};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CompoundReference {
@@ -78,4 +80,54 @@ pub enum FormulationSortField {
     Cmax,
     Tmax,
     Bioavailability,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct FormulationCreateRequest {
+    /// Compound the formulation belongs to.
+    pub compound_id: i64,
+    /// Base name, e.g. `Enanthate`.
+    pub name: Option<String>,
+    /// Elimination half-life in days; controls the simulated curve.
+    pub half_life_days: Option<f64>,
+    pub cmax: Option<f64>,
+    pub tmax: Option<f64>,
+    /// Fraction of the dose absorbed, between 0 and 1.
+    pub bioavailability: Option<f64>,
+    /// Pharmacokinetic model name, e.g. `Advanced + Linear Regression`.
+    pub model_name: Option<String>,
+    pub model_version: Option<String>,
+    pub multiplier_used: Option<String>,
+    /// `verified`, `estimated`, `unverified` or `low_confidence`.
+    pub data_quality: Option<String>,
+    pub notes: Option<String>,
+    /// Localized names, e.g. `{"pt": "Enantato"}`.
+    pub locales: Option<HashMap<String, String>>,
+}
+
+/// All fields are optional; omitted fields keep their current value, while an
+/// explicit `null` clears nullable columns.
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+pub struct FormulationUpdateRequest {
+    pub compound_id: Option<i64>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub name: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub half_life_days: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub cmax: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub tmax: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub bioavailability: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub model_name: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub model_version: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub multiplier_used: Option<Option<String>>,
+    pub data_quality: Option<String>,
+    #[serde(default, deserialize_with = "double_option")]
+    pub notes: Option<Option<String>>,
+    pub locales: Option<HashMap<String, String>>,
 }

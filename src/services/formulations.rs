@@ -1,5 +1,6 @@
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement,
+    TransactionTrait, Value,
 };
 
 use crate::{
@@ -7,13 +8,14 @@ use crate::{
         PaginationMeta,
         compound::SortOrder,
         formulation::{
-            CompoundReference, FormulationDetails, FormulationQueryParams, FormulationResponse,
-            FormulationSortField, ModelReference, PaginatedFormulations, ValueWithUnit,
+            CompoundReference, FormulationCreateRequest, FormulationDetails,
+            FormulationQueryParams, FormulationResponse, FormulationSortField,
+            FormulationUpdateRequest, ModelReference, PaginatedFormulations, ValueWithUnit,
         },
         source::SourceResponse,
     },
-    services::sources::list_for_formulation,
-    utils::fts_query,
+    services::{MutationError, sources::list_for_formulation},
+    utils::{fts_query, validate_data_quality, validate_locales, validate_name},
 };
 
 #[derive(Debug, FromQueryResult)]
@@ -353,6 +355,338 @@ pub async fn list(
         data,
         pagination: PaginationMeta::new(total, page, limit),
     })
+}
+
+pub async fn create(
+    db: &DatabaseConnection,
+    locale: &str,
+    req: FormulationCreateRequest,
+) -> Result<FormulationResponse, MutationError> {
+    let name = match req.name.as_deref() {
+        Some(raw) => Some(validate_name(raw, "name").map_err(MutationError::Invalid)?),
+        None => None,
+    };
+    validate_metrics(req.half_life_days, req.cmax, req.tmax, req.bioavailability)?;
+    if let Some(locales) = &req.locales {
+        validate_locales(locales).map_err(MutationError::Invalid)?;
+    }
+    let data_quality = match req.data_quality.as_deref() {
+        Some(raw) => validate_data_quality(raw).map_err(MutationError::Invalid)?,
+        None => "unverified".to_string(),
+    };
+    let model_name = clean_text(req.model_name);
+    let model_version = clean_text(req.model_version);
+    let multiplier_used = clean_text(req.multiplier_used);
+    let notes = clean_text(req.notes);
+
+    let tx = db.begin().await?;
+
+    if !compound_exists(&tx, req.compound_id).await? {
+        return Err(MutationError::Invalid(format!(
+            "Compound {} not found",
+            req.compound_id
+        )));
+    }
+
+    let inserted = tx
+        .execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "INSERT INTO formulations
+                (compound_id, name, half_life_days, cmax, tmax, bioavailability,
+                 model_name, model_version, multiplier_used, data_quality, notes)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            [
+                req.compound_id.into(),
+                name.clone().into(),
+                req.half_life_days.into(),
+                req.cmax.into(),
+                req.tmax.into(),
+                req.bioavailability.into(),
+                model_name.into(),
+                model_version.into(),
+                multiplier_used.into(),
+                data_quality.into(),
+                notes.into(),
+            ],
+        ))
+        .await?;
+    let id = inserted.last_insert_id() as i64;
+
+    // Keep an `en` entry so the base name is searchable through the FTS index
+    // and is returned for English requests even when other locales exist.
+    if let Some(name) = &name {
+        upsert_locale(&tx, id, "en", name).await?;
+    }
+    if let Some(locales) = &req.locales {
+        for (locale, locale_name) in locales {
+            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
+        }
+    }
+    rebuild_fts(&tx).await?;
+    tx.commit().await?;
+
+    get_by_id(db, locale, id, false)
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Formulation {id} not found")))
+}
+
+pub async fn update(
+    db: &DatabaseConnection,
+    locale: &str,
+    id: i64,
+    req: FormulationUpdateRequest,
+) -> Result<FormulationResponse, MutationError> {
+    if !formulation_exists(db, id).await? {
+        return Err(MutationError::NotFound(format!(
+            "Formulation {id} not found"
+        )));
+    }
+
+    let name = match req.name {
+        None => None,
+        Some(None) => Some(None),
+        Some(Some(raw)) if raw.trim().is_empty() => Some(None),
+        Some(Some(raw)) => Some(Some(
+            validate_name(&raw, "name").map_err(MutationError::Invalid)?,
+        )),
+    };
+    let model_name = validate_optional_text(req.model_name, "model_name")?;
+    let model_version = validate_optional_text(req.model_version, "model_version")?;
+    let multiplier_used = validate_optional_text(req.multiplier_used, "multiplier_used")?;
+    let notes = validate_optional_text(req.notes, "notes")?;
+    validate_metrics(
+        req.half_life_days.flatten(),
+        req.cmax.flatten(),
+        req.tmax.flatten(),
+        req.bioavailability.flatten(),
+    )?;
+    if let Some(locales) = &req.locales {
+        validate_locales(locales).map_err(MutationError::Invalid)?;
+    }
+    let data_quality = match req.data_quality.as_deref() {
+        Some(raw) => Some(validate_data_quality(raw).map_err(MutationError::Invalid)?),
+        None => None,
+    };
+
+    let mut sets: Vec<String> = Vec::new();
+    let mut values: Vec<Value> = Vec::new();
+
+    if let Some(compound_id) = req.compound_id {
+        if !compound_exists(db, compound_id).await? {
+            return Err(MutationError::Invalid(format!(
+                "Compound {compound_id} not found"
+            )));
+        }
+        values.push(compound_id.into());
+        sets.push(format!("compound_id = ?{}", values.len()));
+    }
+
+    let name_locale = name.clone();
+    push_set(&mut sets, &mut values, "name", name);
+    push_set(&mut sets, &mut values, "half_life_days", req.half_life_days);
+    push_set(&mut sets, &mut values, "cmax", req.cmax);
+    push_set(&mut sets, &mut values, "tmax", req.tmax);
+    push_set(
+        &mut sets,
+        &mut values,
+        "bioavailability",
+        req.bioavailability,
+    );
+    push_set(&mut sets, &mut values, "model_name", model_name);
+    push_set(&mut sets, &mut values, "model_version", model_version);
+    push_set(&mut sets, &mut values, "multiplier_used", multiplier_used);
+    push_set(&mut sets, &mut values, "notes", notes);
+    if let Some(data_quality) = data_quality {
+        values.push(data_quality.into());
+        sets.push(format!("data_quality = ?{}", values.len()));
+    }
+
+    let tx = db.begin().await?;
+
+    if !sets.is_empty() {
+        values.push(id.into());
+        let sql = format!(
+            "UPDATE formulations SET {} WHERE id = ?{}",
+            sets.join(", "),
+            values.len()
+        );
+        tx.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
+        .await?;
+    }
+
+    match &name_locale {
+        Some(Some(name)) => upsert_locale(&tx, id, "en", name).await?,
+        Some(None) => {
+            tx.execute_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                "DELETE FROM formulation_locales WHERE formulation_id = ?1 AND locale = 'en'",
+                [id.into()],
+            ))
+            .await?;
+        }
+        None => {}
+    }
+    if let Some(locales) = &req.locales {
+        for (locale_key, locale_name) in locales {
+            upsert_locale(&tx, id, locale_key, locale_name.trim()).await?;
+        }
+    }
+
+    rebuild_fts(&tx).await?;
+    tx.commit().await?;
+
+    get_by_id(db, locale, id, false)
+        .await?
+        .ok_or_else(|| MutationError::NotFound(format!("Formulation {id} not found")))
+}
+
+pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationError> {
+    let tx = db.begin().await?;
+
+    let deleted = tx
+        .execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "DELETE FROM formulations WHERE id = ?1",
+            [id.into()],
+        ))
+        .await?;
+    if deleted.rows_affected() == 0 {
+        return Err(MutationError::NotFound(format!(
+            "Formulation {id} not found"
+        )));
+    }
+
+    rebuild_fts(&tx).await?;
+    tx.commit().await?;
+
+    Ok(())
+}
+
+fn validate_metrics(
+    half_life: Option<f64>,
+    cmax: Option<f64>,
+    tmax: Option<f64>,
+    bioavailability: Option<f64>,
+) -> Result<(), MutationError> {
+    if let Some(value) = half_life
+        && (!value.is_finite() || value <= 0.0)
+    {
+        return Err(MutationError::Invalid(
+            "half_life_days must be a positive number".into(),
+        ));
+    }
+    for (field, value) in [("cmax", cmax), ("tmax", tmax)] {
+        if let Some(value) = value
+            && (!value.is_finite() || value < 0.0)
+        {
+            return Err(MutationError::Invalid(format!(
+                "{field} must be zero or greater"
+            )));
+        }
+    }
+    if let Some(value) = bioavailability
+        && (!value.is_finite() || !(0.0..=1.0).contains(&value))
+    {
+        return Err(MutationError::Invalid(
+            "bioavailability must be between 0 and 1".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_optional_text(
+    field: Option<Option<String>>,
+    column: &str,
+) -> Result<Option<Option<String>>, MutationError> {
+    match field {
+        None => Ok(None),
+        Some(None) => Ok(Some(None)),
+        Some(Some(raw)) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                return Ok(Some(None));
+            }
+            if trimmed.len() > 500 {
+                return Err(MutationError::Invalid(format!(
+                    "{column} must be at most 500 characters"
+                )));
+            }
+            Ok(Some(Some(trimmed.to_string())))
+        }
+    }
+}
+
+fn clean_text(value: Option<String>) -> Option<String> {
+    value
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
+
+fn push_set<T: Into<Value>>(
+    sets: &mut Vec<String>,
+    values: &mut Vec<Value>,
+    column: &str,
+    field: Option<Option<T>>,
+) {
+    match field {
+        None => {}
+        Some(None) => sets.push(format!("{column} = NULL")),
+        Some(Some(value)) => {
+            values.push(value.into());
+            sets.push(format!("{column} = ?{}", values.len()));
+        }
+    }
+}
+
+async fn formulation_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<bool, DbErr> {
+    let row = conn
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT 1 FROM formulations WHERE id = ?1",
+            [id.into()],
+        ))
+        .await?;
+    Ok(row.is_some())
+}
+
+async fn compound_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<bool, DbErr> {
+    let row = conn
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT 1 FROM compounds WHERE id = ?1",
+            [id.into()],
+        ))
+        .await?;
+    Ok(row.is_some())
+}
+
+async fn upsert_locale<C: ConnectionTrait>(
+    conn: &C,
+    formulation_id: i64,
+    locale: &str,
+    name: &str,
+) -> Result<(), DbErr> {
+    conn.execute_raw(Statement::from_sql_and_values(
+        DatabaseBackend::Sqlite,
+        "INSERT INTO formulation_locales (formulation_id, locale, name) VALUES (?1, ?2, ?3)
+         ON CONFLICT(formulation_id, locale) DO UPDATE SET name = excluded.name",
+        [formulation_id.into(), locale.into(), name.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+async fn rebuild_fts<C: ConnectionTrait>(conn: &C) -> Result<(), DbErr> {
+    conn.execute_raw(Statement::from_string(
+        DatabaseBackend::Sqlite,
+        "INSERT INTO formulation_locales_fts(formulation_locales_fts) VALUES('rebuild')",
+    ))
+    .await?;
+    Ok(())
 }
 
 fn row_to_response(f: FormulationRow, sources: Vec<SourceResponse>) -> FormulationResponse {

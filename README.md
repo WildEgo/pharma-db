@@ -21,16 +21,58 @@ A high-performance pharmaceutical and pharmacokinetics service inspired by [`foo
 | `GET` | `/health` | Health and database readiness check |
 | `GET` | `/categories` | List all compound categories (Steroids, Peptides, SARMs, etc.) |
 | `GET` | `/compounds` | List & search compounds with pagination and category filters |
+| `POST` | `/compounds` | Create a compound (requires `pharma-admin`) |
 | `GET` | `/compounds/{id}` | Get compound detail by ID or slug (e.g. `1` or `testosterone`) |
+| `PATCH` | `/compounds/{id}` | Update a compound (requires `pharma-admin`) |
+| `DELETE` | `/compounds/{id}` | Delete a compound and its formulations (requires `pharma-admin`) |
 | `GET` | `/compounds/{id}/formulations` | List all formulations of a compound |
 | `GET` | `/formulations` | Search and list formulations across all compounds |
+| `POST` | `/formulations` | Create a formulation (requires `pharma-admin`) |
 | `GET` | `/formulations/{id}` | Get detailed formulation parameters |
+| `PATCH` | `/formulations/{id}` | Update a formulation (requires `pharma-admin`) |
+| `DELETE` | `/formulations/{id}` | Delete a formulation (requires `pharma-admin`) |
 | `GET` | `/formulations/{id}/sources` | Get scientific references and study links for a formulation |
 | `GET` | `/formulations/{id}/plot` | Generate concentration curve points for plotting |
 | `GET` | `/models` | List available pharmacokinetic calculation models |
 | `GET` | `/sources` | List and search scientific literature and clinical studies |
 | `GET` | `/docs` | Interactive Scalar API Reference |
 | `GET` | `/openapi.json` | Generated OpenAPI 3.1 specification |
+
+---
+
+## Authorization
+
+Reads are public; create, update and delete are guarded by forward auth. The reverse proxy (Traefik, Caddy, nginx `auth_request`, Authelia, ...) authenticates the user and forwards the result as `Remote-Groups`; the API requires that header to contain `pharma-admin` and answers `403` otherwise. The proxy must overwrite `Remote-*` headers on every incoming request, otherwise a client could grant itself access by sending them directly.
+
+The guard applies to every `POST`, `PUT`, `PATCH` and `DELETE` route, except the read-only simulation endpoints `POST /plot` and `POST /plot/cycle`, which compute a result without changing stored data.
+
+### Mutation Examples
+
+```bash
+# Create a compound (name is stored as `en`; aliases feed full-text search)
+curl -X POST http://localhost:8083/compounds \
+  -H 'Content-Type: application/json' \
+  -H 'Remote-Groups: pharma-admin' \
+  -d '{"slug":"testosterone-cypionate","category_id":1,"name":"Testosterone Cypionate","locales":{"pt":"Cipionato de Testosterona"},"aliases":["Test C"]}'
+
+# Update it: omitted fields are kept, `locales` entries are upserted, `aliases` replace their set
+curl -X PATCH http://localhost:8083/compounds/testosterone-cypionate \
+  -H 'Content-Type: application/json' \
+  -H 'Remote-Groups: pharma-admin' \
+  -d '{"aliases":["Depo-Testosterone"]}'
+
+# Create a formulation; explicit `null` in a PATCH clears a nullable column
+curl -X POST http://localhost:8083/formulations \
+  -H 'Content-Type: application/json' \
+  -H 'Remote-Groups: pharma-admin' \
+  -d '{"compound_id":1,"name":"Enanthate","half_life_days":7.19,"bioavailability":0.72,"model_name":"Advanced + Linear Regression","data_quality":"estimated"}'
+
+# Delete
+curl -X DELETE http://localhost:8083/formulations/1 \
+  -H 'Remote-Groups: pharma-admin'
+```
+
+`400` is returned for invalid payloads (empty name, bad slug, unknown category or compound, half-life not positive, bioavailability outside 0..1, unsupported locale or data quality), `409` when a compound slug is already in use and `404` for missing records.
 
 ---
 
