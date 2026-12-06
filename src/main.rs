@@ -3,18 +3,20 @@ use std::{sync::Arc, time::Duration};
 use anyhow::Result;
 use axum::{
     Json, Router,
-    extract::{FromRequest, FromRequestParts, Path, Query, Request, State},
-    http::{StatusCode, request::Parts},
+    extract::{Path, Query, State},
+    http::StatusCode,
     response::{IntoResponse, Redirect, Response},
     routing::{get, post},
 };
+use db_common::{
+    auth::{self, AuthConfig},
+    cache::{self, CacheConfig},
+    error::ApiError,
+    extract::{ApiJson, ApiQuery},
+    locale::{Locale, locale_middleware},
+};
 use pharma_db::{
     database, logging,
-    middlewares::{
-        auth::require_admin,
-        cache::cache_headers,
-        locale::{Locale, locale_middleware},
-    },
     models::{
         PaginationMeta,
         category::CategoryResponse,
@@ -36,11 +38,11 @@ use pharma_db::{
         },
         source::{PaginatedSources, SourceQueryParams, SourceResponse},
     },
-    services::{MutationError, categories, compounds, formulations, models, plot, sources},
+    services::{categories, compounds, formulations, models, plot, sources},
 };
 use scalar_api_reference::axum::router;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tower_http::{
     compression::CompressionLayer,
@@ -53,106 +55,14 @@ struct AppState {
     db: DatabaseConnection,
 }
 
-#[derive(Debug)]
-enum AppError {
-    NotFound(String),
-    BadRequest(String),
-    Conflict(String),
-    Internal(String),
-}
-
-impl IntoResponse for AppError {
-    fn into_response(self) -> Response {
-        let (status, message) = match self {
-            AppError::NotFound(msg) => (StatusCode::NOT_FOUND, msg),
-            AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
-            AppError::Conflict(msg) => (StatusCode::CONFLICT, msg),
-            AppError::Internal(msg) => {
-                error!(error = %msg, "internal error");
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Something went wrong".into(),
-                )
-            }
-        };
-
-        (status, Json(json!({ "error": message }))).into_response()
-    }
-}
-
-impl From<sea_orm::error::DbErr> for AppError {
-    fn from(err: sea_orm::error::DbErr) -> Self {
-        match err {
-            sea_orm::error::DbErr::RecordNotFound(_e) => {
-                AppError::NotFound("Resource not found".into())
-            }
-            sea_orm::error::DbErr::Custom(msg) => AppError::BadRequest(msg),
-            other => {
-                let message = other.to_string();
-                if message.contains("UNIQUE constraint failed") {
-                    AppError::Conflict("Resource already exists".into())
-                } else if message.contains("FOREIGN KEY constraint failed") {
-                    AppError::BadRequest("Referenced resource does not exist".into())
-                } else {
-                    AppError::Internal(message)
-                }
-            }
-        }
-    }
-}
-
-impl From<MutationError> for AppError {
-    fn from(err: MutationError) -> Self {
-        match err {
-            MutationError::NotFound(msg) => AppError::NotFound(msg),
-            MutationError::Invalid(msg) => AppError::BadRequest(msg),
-            MutationError::Conflict(msg) => AppError::Conflict(msg),
-            MutationError::Db(err) => AppError::from(err),
-        }
-    }
-}
-
 const SLOW_REQUEST: Duration = Duration::from_millis(100);
 
-/// `Query<T>` that rejects with the API's JSON error envelope instead of
-/// axum's plain-text body, so invalid parameters look like every other error.
-struct ApiQuery<T>(T);
+/// Only users in this forward-auth group may mutate the catalogue.
+const AUTH: AuthConfig =
+    AuthConfig::new("pharma-admin").allow_public_post(&["/plot", "/plot/cycle"]);
 
-impl<T, S> FromRequestParts<S> for ApiQuery<T>
-where
-    T: DeserializeOwned,
-    S: Send + Sync,
-{
-    type Rejection = AppError;
-
-    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let Query(value) = Query::<T>::from_request_parts(parts, state)
-            .await
-            .map_err(|err| AppError::BadRequest(err.body_text()))?;
-
-        Ok(ApiQuery(value))
-    }
-}
-
-/// `Json<T>` that rejects with the API's JSON error envelope instead of
-/// axum's plain-text body.
-struct ApiJson<T>(T);
-
-impl<T, S> FromRequest<S> for ApiJson<T>
-where
-    T: DeserializeOwned,
-    S: Send + Sync,
-{
-    type Rejection = AppError;
-
-    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
-        let Json(value) = Json::<T>::from_request(req, state)
-            .await
-            .map_err(|err| AppError::BadRequest(err.body_text()))?;
-
-        Ok(ApiJson(value))
-    }
-}
+/// All successful reads are cacheable except health, schema and docs.
+const CACHE: CacheConfig = CacheConfig::all().skip(&["/health", "/openapi.json", "/docs"]);
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
 struct HealthResponse {
@@ -216,7 +126,7 @@ async fn health(State(state): State<Arc<AppState>>) -> Response {
 async fn list_categories(
     State(state): State<Arc<AppState>>,
     locale: Locale,
-) -> Result<Json<Vec<CategoryResponse>>, AppError> {
+) -> Result<Json<Vec<CategoryResponse>>, ApiError> {
     Ok(Json(categories::list(&state.db, locale.as_str()).await?))
 }
 
@@ -244,7 +154,7 @@ async fn list_compounds(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     ApiQuery(params): ApiQuery<CompoundQueryParams>,
-) -> Result<Json<PaginatedCompounds>, AppError> {
+) -> Result<Json<PaginatedCompounds>, ApiError> {
     Ok(Json(
         compounds::list(&state.db, locale.as_str(), params).await?,
     ))
@@ -270,11 +180,11 @@ async fn get_compound(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     Path(id): Path<String>,
-) -> Result<Json<CompoundDetail>, AppError> {
+) -> Result<Json<CompoundDetail>, ApiError> {
     compounds::get_by_id(&state.db, locale.as_str(), &id)
         .await?
         .map(Json)
-        .ok_or_else(|| AppError::NotFound(format!("Compound '{id}' not found")))
+        .ok_or_else(|| ApiError::not_found().with_detail(format!("Compound '{id}' not found")))
 }
 
 /// Create a compound with its category, localized names and aliases.
@@ -286,13 +196,13 @@ async fn get_compound(
     tag = "Compounds",
     request_body = CompoundCreateRequest,
     params(
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
         ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
     ),
     responses(
         (status = 201, description = "The compound was created", body = CompoundDetail),
         (status = 400, description = "Invalid payload or unknown category"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
         (status = 409, description = "The slug is already in use"),
     ),
 )]
@@ -300,7 +210,7 @@ async fn create_compound(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     ApiJson(payload): ApiJson<CompoundCreateRequest>,
-) -> Result<(StatusCode, Json<CompoundDetail>), AppError> {
+) -> Result<(StatusCode, Json<CompoundDetail>), ApiError> {
     let compound = compounds::create(&state.db, locale.as_str(), payload).await?;
     Ok((StatusCode::CREATED, Json(compound)))
 }
@@ -315,13 +225,13 @@ async fn create_compound(
     request_body = CompoundUpdateRequest,
     params(
         ("id" = String, Path, description = "Compound ID or slug"),
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
         ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
     ),
     responses(
         (status = 200, description = "The updated compound", body = CompoundDetail),
         (status = 400, description = "Invalid payload or unknown category"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
         (status = 404, description = "Compound not found"),
         (status = 409, description = "The slug is already in use"),
     ),
@@ -331,7 +241,7 @@ async fn update_compound(
     locale: Locale,
     Path(id): Path<String>,
     ApiJson(payload): ApiJson<CompoundUpdateRequest>,
-) -> Result<Json<CompoundDetail>, AppError> {
+) -> Result<Json<CompoundDetail>, ApiError> {
     Ok(Json(
         compounds::update(&state.db, locale.as_str(), &id, payload).await?,
     ))
@@ -346,18 +256,18 @@ async fn update_compound(
     tag = "Compounds",
     params(
         ("id" = String, Path, description = "Compound ID or slug"),
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
     ),
     responses(
         (status = 204, description = "The compound was deleted"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
         (status = 404, description = "Compound not found"),
     ),
 )]
 async fn delete_compound(
     State(state): State<Arc<AppState>>,
     Path(id): Path<String>,
-) -> Result<StatusCode, AppError> {
+) -> Result<StatusCode, ApiError> {
     compounds::delete(&state.db, &id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -382,10 +292,10 @@ async fn list_compound_formulations(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     Path(id): Path<i64>,
-) -> Result<Json<Vec<FormulationResponse>>, AppError> {
+) -> Result<Json<Vec<FormulationResponse>>, ApiError> {
     compounds::get_by_id(&state.db, locale.as_str(), &id.to_string())
         .await?
-        .ok_or_else(|| AppError::NotFound(format!("Compound {id} not found")))?;
+        .ok_or_else(|| ApiError::not_found().with_detail(format!("Compound {id} not found")))?;
 
     Ok(Json(
         formulations::list_for_compound(&state.db, locale.as_str(), id).await?,
@@ -423,7 +333,7 @@ async fn list_formulations(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     ApiQuery(params): ApiQuery<FormulationQueryParams>,
-) -> Result<Json<PaginatedFormulations>, AppError> {
+) -> Result<Json<PaginatedFormulations>, ApiError> {
     Ok(Json(
         formulations::list(&state.db, locale.as_str(), params).await?,
     ))
@@ -451,7 +361,7 @@ async fn get_formulation(
     locale: Locale,
     Path(id): Path<i64>,
     Query(query): Query<IncludeSourcesQuery>,
-) -> Result<Json<FormulationResponse>, AppError> {
+) -> Result<Json<FormulationResponse>, ApiError> {
     formulations::get_by_id(
         &state.db,
         locale.as_str(),
@@ -460,7 +370,7 @@ async fn get_formulation(
     )
     .await?
     .map(Json)
-    .ok_or_else(|| AppError::NotFound(format!("Formulation {id} not found")))
+    .ok_or_else(|| ApiError::not_found().with_detail(format!("Formulation {id} not found")))
 }
 
 /// Create a formulation for a compound.
@@ -472,20 +382,20 @@ async fn get_formulation(
     tag = "Formulations",
     request_body = FormulationCreateRequest,
     params(
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
         ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
     ),
     responses(
         (status = 201, description = "The formulation was created", body = FormulationResponse),
         (status = 400, description = "Invalid payload or unknown compound"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
     ),
 )]
 async fn create_formulation(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     ApiJson(payload): ApiJson<FormulationCreateRequest>,
-) -> Result<(StatusCode, Json<FormulationResponse>), AppError> {
+) -> Result<(StatusCode, Json<FormulationResponse>), ApiError> {
     let formulation = formulations::create(&state.db, locale.as_str(), payload).await?;
     Ok((StatusCode::CREATED, Json(formulation)))
 }
@@ -500,13 +410,13 @@ async fn create_formulation(
     request_body = FormulationUpdateRequest,
     params(
         ("id" = i64, Path, description = "Formulation ID"),
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
         ("Accept-Language" = Option<String>, Header, description = "Preferred locale for the response: en, pt, es, fr (default en)"),
     ),
     responses(
         (status = 200, description = "The updated formulation", body = FormulationResponse),
         (status = 400, description = "Invalid payload or unknown compound"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
         (status = 404, description = "Formulation not found"),
     ),
 )]
@@ -515,7 +425,7 @@ async fn update_formulation(
     locale: Locale,
     Path(id): Path<i64>,
     ApiJson(payload): ApiJson<FormulationUpdateRequest>,
-) -> Result<Json<FormulationResponse>, AppError> {
+) -> Result<Json<FormulationResponse>, ApiError> {
     Ok(Json(
         formulations::update(&state.db, locale.as_str(), id, payload).await?,
     ))
@@ -530,18 +440,18 @@ async fn update_formulation(
     tag = "Formulations",
     params(
         ("id" = i64, Path, description = "Formulation ID"),
-        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; must contain `pharma-admin`"),
+        ("Remote-Groups" = Option<String>, Header, description = "Forward-auth groups injected by the reverse proxy; requests without an admin group are rejected"),
     ),
     responses(
         (status = 204, description = "The formulation was deleted"),
-        (status = 403, description = "The `Remote-Groups` header does not contain `pharma-admin`"),
+        (status = 403, description = "The request did not come from an authorized user"),
         (status = 404, description = "Formulation not found"),
     ),
 )]
 async fn delete_formulation(
     State(state): State<Arc<AppState>>,
     Path(id): Path<i64>,
-) -> Result<StatusCode, AppError> {
+) -> Result<StatusCode, ApiError> {
     formulations::delete(&state.db, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -569,10 +479,10 @@ struct IncludeSourcesQuery {
 async fn get_formulation_sources(
     State(state): State<Arc<AppState>>,
     Path(id): Path<i64>,
-) -> Result<Json<Vec<SourceResponse>>, AppError> {
+) -> Result<Json<Vec<SourceResponse>>, ApiError> {
     formulations::get_by_id(&state.db, "en", id, false)
         .await?
-        .ok_or_else(|| AppError::NotFound(format!("Formulation {id} not found")))?;
+        .ok_or_else(|| ApiError::not_found().with_detail(format!("Formulation {id} not found")))?;
 
     Ok(Json(sources::list_for_formulation(&state.db, id).await?))
 }
@@ -602,11 +512,11 @@ async fn plot_formulation(
     locale: Locale,
     Path(id): Path<i64>,
     ApiQuery(params): ApiQuery<PlotQueryParams>,
-) -> Result<Json<PlotResponse>, AppError> {
+) -> Result<Json<PlotResponse>, ApiError> {
     plot::simulate_plot(&state.db, locale.as_str(), id, params)
         .await?
         .map(Json)
-        .ok_or_else(|| AppError::NotFound(format!("Formulation {id} not found")))
+        .ok_or_else(|| ApiError::not_found().with_detail(format!("Formulation {id} not found")))
 }
 
 /// Simulate a multi-compound cycle or custom dosing regimen on a synchronized timeline.
@@ -630,7 +540,7 @@ async fn simulate_cycle_plot(
     State(state): State<Arc<AppState>>,
     locale: Locale,
     ApiJson(payload): ApiJson<CyclePlotRequest>,
-) -> Result<Json<CyclePlotResponse>, AppError> {
+) -> Result<Json<CyclePlotResponse>, ApiError> {
     Ok(Json(
         plot::simulate_cycle(&state.db, locale.as_str(), payload).await?,
     ))
@@ -649,7 +559,7 @@ async fn simulate_cycle_plot(
 )]
 async fn list_models(
     State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<ModelResponse>>, AppError> {
+) -> Result<Json<Vec<ModelResponse>>, ApiError> {
     Ok(Json(models::list(&state.db).await?))
 }
 
@@ -673,7 +583,7 @@ async fn list_models(
 async fn list_sources(
     State(state): State<Arc<AppState>>,
     ApiQuery(params): ApiQuery<SourceQueryParams>,
-) -> Result<Json<PaginatedSources>, AppError> {
+) -> Result<Json<PaginatedSources>, ApiError> {
     Ok(Json(sources::list(&state.db, params).await?))
 }
 
@@ -797,7 +707,6 @@ async fn main() -> Result<()> {
         .route("/plot/cycle", post(simulate_cycle_plot))
         .route("/models", get(list_models))
         .route("/sources", get(list_sources))
-        .layer(axum::middleware::from_fn(locale_middleware))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().include_headers(false))
@@ -813,9 +722,12 @@ async fn main() -> Result<()> {
                 })
                 .on_failure(DefaultOnFailure::new().level(Level::WARN)),
         )
-        .layer(axum::middleware::from_fn(cache_headers))
-        .layer(axum::middleware::from_fn(require_admin))
+        .layer(axum::middleware::from_fn(cache::cache_headers(CACHE)))
+        .layer(axum::middleware::from_fn(auth::require_admin(AUTH)))
         .layer(CompressionLayer::new())
+        // Outermost of the API layers: every rejection, including the auth
+        // guard's, is translated with the request locale.
+        .layer(axum::middleware::from_fn(locale_middleware))
         .with_state(state)
         .merge(router(
             "/docs",

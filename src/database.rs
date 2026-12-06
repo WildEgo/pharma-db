@@ -1,14 +1,7 @@
 use anyhow::Result;
-use sea_orm::{
-    ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr,
-    Statement,
-    sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqliteSynchronous},
-};
-use std::time::{Duration, Instant};
+use db_common::database::{analyze_if_needed, sqlite_options};
+use sea_orm::{ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use tracing::info;
-
-const CACHE_SIZE_KIB: &str = "-65536";
-const MMAP_SIZE_BYTES: &str = "268435456";
 
 pub async fn connect() -> Result<DatabaseConnection, DbErr> {
     let database_url =
@@ -17,25 +10,7 @@ pub async fn connect() -> Result<DatabaseConnection, DbErr> {
 }
 
 pub async fn connect_with_url(database_url: &str) -> Result<DatabaseConnection, DbErr> {
-    let mut options = ConnectOptions::new(database_url);
-
-    options
-        .max_connections(5)
-        .min_connections(1)
-        .connect_timeout(Duration::from_secs(10))
-        .sqlx_logging(false)
-        .map_sqlx_sqlite_opts(|opts: SqliteConnectOptions| {
-            opts.journal_mode(SqliteJournalMode::Wal)
-                .synchronous(SqliteSynchronous::Normal)
-                .busy_timeout(Duration::from_secs(5))
-                .foreign_keys(true)
-                .pragma("cache_size", CACHE_SIZE_KIB)
-                .pragma("mmap_size", MMAP_SIZE_BYTES)
-                .pragma("temp_store", "MEMORY")
-                .optimize_on_close(true, Some(400))
-        });
-
-    let db = Database::connect(options).await?;
+    let db = Database::connect(sqlite_options(database_url)).await?;
 
     init_schema_and_seed(&db)
         .await
@@ -431,32 +406,5 @@ async fn seed_data(db: &DatabaseConnection) -> Result<()> {
     .await?;
 
     info!("Database successfully seeded!");
-    Ok(())
-}
-
-async fn analyze_if_needed(db: &DatabaseConnection) -> Result<(), DbErr> {
-    let has_stats = db
-        .query_one_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_stat1'".to_owned(),
-        ))
-        .await?
-        .is_some();
-
-    if has_stats {
-        return Ok(());
-    }
-
-    let started = Instant::now();
-    db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "ANALYZE".to_owned(),
-    ))
-    .await?;
-    info!(
-        elapsed_ms = started.elapsed().as_millis(),
-        "no query planner statistics found, ANALYZE completed"
-    );
-
     Ok(())
 }

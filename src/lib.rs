@@ -1,4 +1,5 @@
 pub mod database;
+pub mod error;
 pub mod logging;
 pub mod middlewares;
 pub mod models;

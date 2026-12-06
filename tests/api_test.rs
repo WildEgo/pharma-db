@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use db_common::{auth::AuthConfig, cache::CacheConfig};
 use pharma_db::{
     database,
     middlewares::{
@@ -202,7 +203,7 @@ async fn spawn_test_server() -> (String, DatabaseConnection) {
         .route("/models", axum::routing::get(models_handler))
         .route("/sources", axum::routing::get(sources_handler))
         .layer(axum::middleware::from_fn(locale_middleware))
-        .layer(axum::middleware::from_fn(cache_headers))
+        .layer(axum::middleware::from_fn(cache_headers(CacheConfig::all())))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -225,8 +226,11 @@ async fn test_forward_auth_guards_mutations() {
         .route("/read", axum::routing::get(ok))
         .route("/plot", axum::routing::post(ok))
         .layer(axum::middleware::from_fn(
-            pharma_db::middlewares::auth::require_admin,
-        ));
+            pharma_db::middlewares::auth::require_admin(
+                AuthConfig::new("pharma-admin").allow_public_post(&["/plot", "/plot/cycle"]),
+            ),
+        ))
+        .layer(axum::middleware::from_fn(locale_middleware));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base_url = format!("http://{}", listener.local_addr().unwrap());
@@ -243,6 +247,22 @@ async fn test_forward_auth_guards_mutations() {
         .await
         .unwrap();
     assert_eq!(res.status(), StatusCode::FORBIDDEN);
+
+    // The rejection is generic: it must not reveal the required group name.
+    let body = res.text().await.unwrap();
+    assert!(body.contains("\"error\""));
+    assert!(!body.contains("pharma-admin"));
+    assert!(!body.contains("group"));
+
+    // ...and it is translated with the request locale.
+    let res = client
+        .post(format!("{base_url}/mutate"))
+        .header("Accept-Language", "pt")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::FORBIDDEN);
+    assert!(res.text().await.unwrap().contains("Não tem acesso"));
 
     let res = client
         .post(format!("{base_url}/mutate"))
