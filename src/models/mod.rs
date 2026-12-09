@@ -5,6 +5,10 @@ pub mod model;
 pub mod plot;
 pub mod source;
 
+pub use db_common::i18n::{KeyedTranslation, LocalizedText};
+
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::ToSchema;
 
@@ -17,6 +21,16 @@ where
 {
     Option::<T>::deserialize(deserializer).map(Some)
 }
+
+/// `?translations=all` on list endpoints embeds every stored translation.
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum TranslationMode {
+    All,
+}
+
+/// Locale key -> text, used when a response embeds every stored name.
+pub type NameTranslations = BTreeMap<String, String>;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct PaginationMeta {

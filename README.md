@@ -42,20 +42,27 @@ A high-performance pharmaceutical and pharmacokinetics service inspired by [`foo
 
 ## Authorization
 
-Reads are public; create, update and delete are guarded by forward auth. The reverse proxy (Traefik, Caddy, nginx `auth_request`, Authelia, ...) authenticates the user and forwards the result as `Remote-Groups`; the API requires that header to contain `pharma-admin` and answers `403` otherwise. The proxy must overwrite `Remote-*` headers on every incoming request, otherwise a client could grant itself access by sending them directly.
+Reads are public; create, update and delete are guarded by forward auth. The reverse proxy (Caddy with caddy-security, Traefik, nginx `auth_request`, ...) authenticates the user and forwards the result as `Remote-Groups`; the API requires that header to contain `pharma-admin` and answers `403` otherwise. The proxy must overwrite `Remote-*` headers on every incoming request, otherwise a client could grant itself access by sending them directly.
 
 The guard applies to every `POST`, `PUT`, `PATCH` and `DELETE` route, except the read-only simulation endpoints `POST /plot` and `POST /plot/cycle`, which compute a result without changing stored data.
 
 ### Mutation Examples
 
 ```bash
-# Create a compound (name is stored as `en`; aliases feed full-text search)
+# Create a compound (a plain name goes to the request language; aliases feed search)
 curl -X POST http://localhost:8083/compounds \
   -H 'Content-Type: application/json' \
   -H 'Remote-Groups: pharma-admin' \
-  -d '{"slug":"testosterone-cypionate","category_id":1,"name":"Testosterone Cypionate","locales":{"pt":"Cipionato de Testosterona"},"aliases":["Test C"]}'
+  -d '{"slug":"testosterone-cypionate","category_id":1,"name":"Testosterone Cypionate","aliases":["Test C"]}'
 
-# Update it: omitted fields are kept, `locales` entries are upserted, `aliases` replace their set
+# Add a translation: translatable fields accept a plain string (request
+# language) or a keyed object for another locale
+curl -X PATCH http://localhost:8083/compounds/testosterone-cypionate \
+  -H 'Content-Type: application/json' \
+  -H 'Remote-Groups: pharma-admin' \
+  -d '{"name":{"i18n_key":"pt","translation":"Cipionato de Testosterona"}}'
+
+# Update it: omitted fields are kept, `aliases` replace their set
 curl -X PATCH http://localhost:8083/compounds/testosterone-cypionate \
   -H 'Content-Type: application/json' \
   -H 'Remote-Groups: pharma-admin' \
@@ -177,7 +184,30 @@ curl -H "Accept-Language: es" http://localhost:8083/categories
 curl -H "Accept-Language: fr" http://localhost:8083/categories
 ```
 
-Supported locales: `en`, `pt`, `es`, `fr`.
+Supported locales: `en`, `pt`, `es`, `fr`. Translatable fields (`name` on a
+compound or formulation) accept a plain string, written in the request
+language, `{"i18n_key": "pt", "translation": "…"}` to target a specific
+locale without changing the request's `Accept-Language`, or a list of those
+objects to write several locales in one request.
+
+Add `?translations=all` to `GET /compounds` or `GET /formulations` to embed
+every stored name in the listed items, so a sync script can translate only what
+is missing:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "slug": "testosterone",
+      "name": "Testosterone",
+      "translations": { "en": "Testosterone", "pt": "Testosterona" }
+    }
+  ]
+}
+```
+
+A locale that is absent has not been translated yet.
 
 ---
 

@@ -1,9 +1,10 @@
-use std::collections::HashMap;
-
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::{PaginationMeta, compound::SortOrder, double_option, source::SourceResponse};
+use super::{
+    LocalizedText, NameTranslations, PaginationMeta, TranslationMode, compound::SortOrder,
+    double_option, source::SourceResponse,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CompoundReference {
@@ -41,6 +42,9 @@ pub struct FormulationResponse {
     pub model: ModelReference,
     pub data_quality: String,
     pub sources: Vec<SourceResponse>,
+    /// Every stored name by locale, present only with `?translations=all`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub translations: Option<NameTranslations>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -68,6 +72,8 @@ pub struct FormulationQueryParams {
     pub limit: Option<i64>,
     pub sort: Option<FormulationSortField>,
     pub order: Option<SortOrder>,
+    /// Set to `all` to embed every stored name in each formulation.
+    pub translations: Option<TranslationMode>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
@@ -86,8 +92,9 @@ pub enum FormulationSortField {
 pub struct FormulationCreateRequest {
     /// Compound the formulation belongs to.
     pub compound_id: i64,
-    /// Base name, e.g. `Enanthate`.
-    pub name: Option<String>,
+    /// Localized name, e.g. `Enanthate`. A plain string is stored in the
+    /// request language; the object form targets `i18n_key`.
+    pub name: Option<LocalizedText>,
     /// Elimination half-life in days; controls the simulated curve.
     pub half_life_days: Option<f64>,
     pub cmax: Option<f64>,
@@ -101,8 +108,6 @@ pub struct FormulationCreateRequest {
     /// `verified`, `estimated`, `unverified` or `low_confidence`.
     pub data_quality: Option<String>,
     pub notes: Option<String>,
-    /// Localized names, e.g. `{"pt": "Enantato"}`.
-    pub locales: Option<HashMap<String, String>>,
 }
 
 /// All fields are optional; omitted fields keep their current value, while an
@@ -110,8 +115,10 @@ pub struct FormulationCreateRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct FormulationUpdateRequest {
     pub compound_id: Option<i64>,
-    #[serde(default, deserialize_with = "double_option")]
-    pub name: Option<Option<String>>,
+    /// Updates the name in the request language, or in `i18n_key` when the
+    /// object form is used.
+    #[serde(default)]
+    pub name: Option<LocalizedText>,
     #[serde(default, deserialize_with = "double_option")]
     pub half_life_days: Option<Option<f64>>,
     #[serde(default, deserialize_with = "double_option")]
@@ -129,5 +136,4 @@ pub struct FormulationUpdateRequest {
     pub data_quality: Option<String>,
     #[serde(default, deserialize_with = "double_option")]
     pub notes: Option<Option<String>>,
-    pub locales: Option<HashMap<String, String>>,
 }

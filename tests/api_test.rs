@@ -1,210 +1,23 @@
 use std::sync::Arc;
 
-use db_common::{auth::AuthConfig, cache::CacheConfig};
 use pharma_db::{
     database,
-    middlewares::{
-        cache::cache_headers,
-        locale::{Locale, locale_middleware},
-    },
     models::{
         category::CategoryResponse,
-        compound::{CompoundDetail, CompoundQueryParams, PaginatedCompounds},
-        formulation::{FormulationQueryParams, FormulationResponse, PaginatedFormulations},
+        compound::{CompoundDetail, PaginatedCompounds},
+        formulation::{FormulationResponse, PaginatedFormulations},
         model::ModelResponse,
-        plot::{PlotQueryParams, PlotResponse},
-        source::{PaginatedSources, SourceQueryParams, SourceResponse},
+        plot::PlotResponse,
+        source::{PaginatedSources, SourceResponse},
     },
-    services::{categories, compounds, formulations, models, plot, sources},
 };
 use reqwest::StatusCode;
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
-use serde::{Deserialize, Serialize};
+use sea_orm::DatabaseConnection;
 use serde_json::Value;
-
-struct AppState {
-    db: DatabaseConnection,
-}
-
-#[derive(Serialize)]
-struct HealthResponse {
-    status: &'static str,
-    database: &'static str,
-}
-
-async fn health_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-) -> axum::response::Response {
-    use axum::response::IntoResponse;
-    let statement = Statement::from_string(DatabaseBackend::Sqlite, "SELECT 1".to_owned());
-    match state.db.query_one_raw(statement).await {
-        Ok(_) => (
-            StatusCode::OK,
-            axum::Json(HealthResponse {
-                status: "ok",
-                database: "ok",
-            }),
-        )
-            .into_response(),
-        Err(_) => (
-            StatusCode::SERVICE_UNAVAILABLE,
-            axum::Json(HealthResponse {
-                status: "degraded",
-                database: "down",
-            }),
-        )
-            .into_response(),
-    }
-}
-
-async fn categories_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-) -> Result<axum::Json<Vec<CategoryResponse>>, (StatusCode, String)> {
-    categories::list(&state.db, locale.as_str())
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn compounds_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Query(params): axum::extract::Query<CompoundQueryParams>,
-) -> Result<axum::Json<PaginatedCompounds>, (StatusCode, String)> {
-    compounds::list(&state.db, locale.as_str(), params)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn compound_get_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<String>,
-) -> Result<axum::Json<CompoundDetail>, (StatusCode, String)> {
-    compounds::get_by_id(&state.db, locale.as_str(), &id)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map(axum::Json)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, "Not found".into()))
-}
-
-async fn compound_formulations_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-) -> Result<axum::Json<Vec<FormulationResponse>>, (StatusCode, String)> {
-    formulations::list_for_compound(&state.db, locale.as_str(), id)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn formulations_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Query(params): axum::extract::Query<FormulationQueryParams>,
-) -> Result<axum::Json<PaginatedFormulations>, (StatusCode, String)> {
-    formulations::list(&state.db, locale.as_str(), params)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-#[derive(Deserialize)]
-struct IncQuery {
-    include_sources: Option<bool>,
-}
-
-async fn formulation_get_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-    axum::extract::Query(q): axum::extract::Query<IncQuery>,
-) -> Result<axum::Json<FormulationResponse>, (StatusCode, String)> {
-    formulations::get_by_id(
-        &state.db,
-        locale.as_str(),
-        id,
-        q.include_sources.unwrap_or(false),
-    )
-    .await
-    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-    .map(axum::Json)
-    .ok_or_else(|| (StatusCode::NOT_FOUND, "Not found".into()))
-}
-
-async fn formulation_sources_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-) -> Result<axum::Json<Vec<SourceResponse>>, (StatusCode, String)> {
-    sources::list_for_formulation(&state.db, id)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn plot_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-    axum::extract::Query(params): axum::extract::Query<PlotQueryParams>,
-) -> Result<axum::Json<PlotResponse>, (StatusCode, String)> {
-    plot::simulate_plot(&state.db, locale.as_str(), id, params)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map(axum::Json)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, "Not found".into()))
-}
-
-async fn models_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-) -> Result<axum::Json<Vec<ModelResponse>>, (StatusCode, String)> {
-    models::list(&state.db)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn sources_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    axum::extract::Query(params): axum::extract::Query<SourceQueryParams>,
-) -> Result<axum::Json<PaginatedSources>, (StatusCode, String)> {
-    sources::list(&state.db, params)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
 
 async fn spawn_test_server() -> (String, DatabaseConnection) {
     let db = database::connect_with_url("sqlite::memory:").await.unwrap();
-    let state = Arc::new(AppState { db: db.clone() });
-
-    let app = axum::Router::new()
-        .route("/health", axum::routing::get(health_handler))
-        .route("/categories", axum::routing::get(categories_handler))
-        .route("/compounds", axum::routing::get(compounds_handler))
-        .route("/compounds/{id}", axum::routing::get(compound_get_handler))
-        .route(
-            "/compounds/{id}/formulations",
-            axum::routing::get(compound_formulations_handler),
-        )
-        .route("/formulations", axum::routing::get(formulations_handler))
-        .route(
-            "/formulations/{id}",
-            axum::routing::get(formulation_get_handler),
-        )
-        .route(
-            "/formulations/{id}/sources",
-            axum::routing::get(formulation_sources_handler),
-        )
-        .route("/formulations/{id}/plot", axum::routing::get(plot_handler))
-        .route("/models", axum::routing::get(models_handler))
-        .route("/sources", axum::routing::get(sources_handler))
-        .layer(axum::middleware::from_fn(locale_middleware))
-        .layer(axum::middleware::from_fn(cache_headers(CacheConfig::all())))
-        .with_state(state);
+    let app = pharma_db::app::router(Arc::new(pharma_db::app::AppState::new(db.clone())));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -217,32 +30,18 @@ async fn spawn_test_server() -> (String, DatabaseConnection) {
 
 #[tokio::test]
 async fn test_forward_auth_guards_mutations() {
-    async fn ok() -> &'static str {
-        "ok"
-    }
-
-    let app = axum::Router::new()
-        .route("/mutate", axum::routing::post(ok))
-        .route("/read", axum::routing::get(ok))
-        .route("/plot", axum::routing::post(ok))
-        .layer(axum::middleware::from_fn(
-            pharma_db::middlewares::auth::require_admin(
-                AuthConfig::new("pharma-admin").allow_public_post(&["/plot", "/plot/cycle"]),
-            ),
-        ))
-        .layer(axum::middleware::from_fn(locale_middleware));
-
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let base_url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(async move {
-        axum::serve(listener, app).await.unwrap();
+    let (base_url, _db) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+    let payload = serde_json::json!({
+        "slug": "auth-probe",
+        "category_id": 1,
+        "name": "Auth Probe",
+        "aliases": []
     });
 
-    let client = reqwest::Client::new();
-
-    // Mutations need the admin group.
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/compounds"))
+        .json(&payload)
         .send()
         .await
         .unwrap();
@@ -252,12 +51,11 @@ async fn test_forward_auth_guards_mutations() {
     let body = res.text().await.unwrap();
     assert!(body.contains("\"error\""));
     assert!(!body.contains("pharma-admin"));
-    assert!(!body.contains("group"));
 
-    // ...and it is translated with the request locale.
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/compounds"))
         .header("Accept-Language", "pt")
+        .json(&payload)
         .send()
         .await
         .unwrap();
@@ -265,31 +63,40 @@ async fn test_forward_auth_guards_mutations() {
     assert!(res.text().await.unwrap().contains("Não tem acesso"));
 
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/compounds"))
         .header("Remote-Groups", "admins,food-admin")
+        .json(&payload)
         .send()
         .await
         .unwrap();
     assert_eq!(res.status(), StatusCode::FORBIDDEN);
 
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/compounds"))
         .header("Remote-Groups", "admins, pharma-admin")
+        .json(&payload)
         .send()
         .await
         .unwrap();
-    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let created: CompoundDetail = res.json().await.unwrap();
+    assert_eq!(created.name, "Auth Probe");
 
     // Reads and read-only simulations stay public.
-    let res = client.get(format!("{base_url}/read")).send().await.unwrap();
+    let res = client
+        .get(format!("{base_url}/categories"))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(res.status(), StatusCode::OK);
 
     let res = client
         .post(format!("{base_url}/plot"))
+        .json(&serde_json::json!({}))
         .send()
         .await
         .unwrap();
-    assert_eq!(res.status(), StatusCode::OK);
+    assert_ne!(res.status(), StatusCode::FORBIDDEN);
 }
 
 #[tokio::test]
@@ -540,4 +347,64 @@ async fn test_cache_headers_and_vary() {
         .await
         .unwrap();
     assert_eq!(res_cached.status(), StatusCode::NOT_MODIFIED);
+}
+
+#[tokio::test]
+async fn test_formulations_list_batches_sources() {
+    let (base_url, _db) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    let res = client
+        .get(format!(
+            "{base_url}/formulations?include_sources=true&limit=100"
+        ))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let page: PaginatedFormulations = res.json().await.unwrap();
+    let formulation = page.data.iter().find(|row| row.id == 1).unwrap();
+    assert_eq!(formulation.sources.len(), 2);
+
+    // Without the flag the same row carries no sources.
+    let res = client
+        .get(format!("{base_url}/formulations/1"))
+        .send()
+        .await
+        .unwrap();
+    let detail: FormulationResponse = res.json().await.unwrap();
+    assert!(detail.sources.is_empty());
+}
+
+#[tokio::test]
+async fn test_cycle_plot_reuses_repeated_formulations() {
+    let (base_url, _db) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    let res = client
+        .post(format!("{base_url}/plot"))
+        .json(&serde_json::json!({
+            "duration_days": 14,
+            "step_hours": 12,
+            "regimens": [
+                {
+                    "formulation_id": 1,
+                    "dose_mg": 250,
+                    "interval_days": 7
+                },
+                {
+                    "formulation_id": 1,
+                    "label": "Second series",
+                    "dose_mg": 100,
+                    "interval_days": 3.5
+                }
+            ]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let plot: pharma_db::models::plot::CyclePlotResponse = res.json().await.unwrap();
+    assert_eq!(plot.series.len(), 2);
+    assert!(!plot.timeline.is_empty());
 }

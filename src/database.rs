@@ -1,6 +1,9 @@
 use anyhow::Result;
 use db_common::database::{analyze_if_needed, sqlite_options};
-use sea_orm::{ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr, Statement};
+use sea_orm::{
+    ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr,
+    Statement, TransactionTrait,
+};
 use tracing::info;
 
 pub async fn connect() -> Result<DatabaseConnection, DbErr> {
@@ -10,7 +13,21 @@ pub async fn connect() -> Result<DatabaseConnection, DbErr> {
 }
 
 pub async fn connect_with_url(database_url: &str) -> Result<DatabaseConnection, DbErr> {
-    let db = Database::connect(sqlite_options(database_url)).await?;
+    connect_with_options(sqlite_options(database_url)).await
+}
+
+/// Test-only connection that enables SQLx statement logging, so integration
+/// tests can count the queries a request executes.
+#[doc(hidden)]
+pub async fn connect_with_url_logging(database_url: &str) -> Result<DatabaseConnection, DbErr> {
+    let mut options = sqlite_options(database_url);
+    options.sqlx_logging(true);
+    options.sqlx_logging_level(log::LevelFilter::Info);
+    connect_with_options(options).await
+}
+
+async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnection, DbErr> {
+    let db = Database::connect(options).await?;
 
     init_schema_and_seed(&db)
         .await
@@ -172,13 +189,17 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         .is_some();
 
     if !has_rows {
-        seed_data(db).await?;
+        // One transaction keeps a failed seed from leaving a half-built
+        // catalogue that would never be seeded again.
+        let tx = db.begin().await?;
+        seed_data(&tx).await?;
+        tx.commit().await?;
     }
 
     Ok(())
 }
 
-async fn seed_data(db: &DatabaseConnection) -> Result<()> {
+async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     info!("Seeding pharmaceutical database from seed.json...");
     let seed_content = include_str!("../data/seed.json");
     let v: serde_json::Value = serde_json::from_str(seed_content)?;

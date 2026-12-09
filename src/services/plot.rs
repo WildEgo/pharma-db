@@ -1,14 +1,14 @@
 use sea_orm::{
-    ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement,
+    ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement, Value,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use crate::models::plot::{
     CyclePlotPoint, CyclePlotRequest, CyclePlotResponse, CycleRegimenItem, CycleSummary, DoseEvent,
     PlotPoint, PlotQueryParams, PlotResponse, PlotSummary, RegimenSeriesInfo,
 };
 
-#[derive(Debug, FromQueryResult)]
+#[derive(Debug, Clone, FromQueryResult)]
 struct PlotFormulationRow {
     id: i64,
     compound_name: String,
@@ -197,12 +197,21 @@ pub async fn simulate_cycle(
         ));
     }
 
-    // 1. Resolve each regimen item
+    // 1. Resolve each regimen item, fetching each distinct formulation once.
+    let formulation_ids = req
+        .regimens
+        .iter()
+        .filter_map(|item| item.formulation_id)
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>();
+    let formulations = get_formulation_rows(db, locale, &formulation_ids).await?;
+
     let mut resolved = Vec::new();
     let mut max_end_day = 0.0f64;
 
     for (idx, item) in req.regimens.iter().enumerate() {
-        let r = resolve_regimen_item(db, locale, idx, item).await?;
+        let r = resolve_regimen_item(idx, item, &formulations)?;
         for d in &r.doses {
             max_end_day = max_end_day.max(d.day + (r.half_life_days * 4.0));
         }
@@ -354,15 +363,15 @@ pub async fn simulate_cycle(
     })
 }
 
-async fn resolve_regimen_item(
-    db: &DatabaseConnection,
-    locale: &str,
+fn resolve_regimen_item(
     index: usize,
     item: &CycleRegimenItem,
+    formulations: &HashMap<i64, PlotFormulationRow>,
 ) -> Result<ResolvedRegimen, DbErr> {
     let base_row = if let Some(fid) = item.formulation_id {
-        get_formulation_row(db, locale, fid)
-            .await?
+        formulations
+            .get(&fid)
+            .cloned()
             .ok_or_else(|| DbErr::RecordNotFound(format!("Formulation {fid} not found")))?
     } else {
         PlotFormulationRow {
@@ -501,8 +510,31 @@ async fn get_formulation_row(
     locale: &str,
     formulation_id: i64,
 ) -> Result<Option<PlotFormulationRow>, DbErr> {
-    let sql = r#"
-        SELECT
+    Ok(get_formulation_rows(db, locale, &[formulation_id])
+        .await?
+        .remove(&formulation_id))
+}
+
+async fn get_formulation_rows(
+    db: &DatabaseConnection,
+    locale: &str,
+    formulation_ids: &[i64],
+) -> Result<HashMap<i64, PlotFormulationRow>, DbErr> {
+    let mut rows = HashMap::new();
+    if formulation_ids.is_empty() {
+        return Ok(rows);
+    }
+
+    let placeholders = (2..=formulation_ids.len() + 1)
+        .map(|index| format!("?{index}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut values = Vec::with_capacity(formulation_ids.len() + 1);
+    values.push(Value::from(locale));
+    values.extend(formulation_ids.iter().map(|id| Value::from(*id)));
+
+    let sql = format!(
+        "SELECT
             f.id,
             COALESCE(
                 (
@@ -531,22 +563,22 @@ async fn get_formulation_row(
             f.model_name
         FROM formulations f
         JOIN compounds c ON c.id = f.compound_id
-        WHERE f.id = ?2
-        LIMIT 1
-    "#;
+        WHERE f.id IN ({placeholders})"
+    );
 
-    let row_opt = db
-        .query_one_raw(Statement::from_sql_and_values(
+    for row in db
+        .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             sql,
-            [locale.into(), formulation_id.into()],
+            values,
         ))
-        .await?;
-
-    match row_opt {
-        Some(row) => Ok(Some(PlotFormulationRow::from_query_result(&row, "")?)),
-        None => Ok(None),
+        .await?
+    {
+        let row = PlotFormulationRow::from_query_result(&row, "")?;
+        rows.insert(row.id, row);
     }
+
+    Ok(rows)
 }
 
 fn bateman_single(t: f64, ka: f64, ke: f64) -> f64 {

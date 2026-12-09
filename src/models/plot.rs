@@ -101,7 +101,7 @@ pub struct CyclePlotPoint {
     /// Total aggregate concentration across all compounds
     pub total_concentration: f64,
     /// Doses administered at or near this step (keyed by label)
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub doses: BTreeMap<String, f64>,
 }
 

@@ -1,23 +1,44 @@
-use std::collections::HashMap;
-
 use pharma_db::{
     database,
     models::{
+        KeyedTranslation, LocalizedText, TranslationMode,
         compound::{CompoundCreateRequest, CompoundQueryParams, CompoundUpdateRequest},
-        formulation::{FormulationCreateRequest, FormulationUpdateRequest},
+        formulation::{FormulationCreateRequest, FormulationQueryParams, FormulationUpdateRequest},
     },
     services::{MutationError, compounds, formulations},
 };
+
+fn plain(text: &str) -> LocalizedText {
+    LocalizedText::Plain(text.to_string())
+}
+
+fn keyed(key: &str, translation: &str) -> LocalizedText {
+    LocalizedText::Keyed(KeyedTranslation {
+        i18n_key: key.to_string(),
+        translation: translation.to_string(),
+    })
+}
+
+fn many(items: &[(&str, &str)]) -> LocalizedText {
+    LocalizedText::Many(
+        items
+            .iter()
+            .map(|(key, translation)| KeyedTranslation {
+                i18n_key: key.to_string(),
+                translation: translation.to_string(),
+            })
+            .collect(),
+    )
+}
 
 fn new_compound(slug: &str) -> CompoundCreateRequest {
     CompoundCreateRequest {
         slug: slug.to_string(),
         category_id: 1,
-        name: "Testosterone Cypionate".to_string(),
-        locales: Some(HashMap::from([(
-            "pt".to_string(),
-            "Cipionato de Testosterona".to_string(),
-        )])),
+        name: many(&[
+            ("en", "Testosterone Cypionate"),
+            ("pt", "Cipionato de Testosterona"),
+        ]),
         aliases: Some(vec!["Test C".to_string(), "Depo-Testosterone".to_string()]),
     }
 }
@@ -30,6 +51,7 @@ fn empty_compound_query() -> CompoundQueryParams {
         limit: None,
         sort: None,
         order: None,
+        translations: None,
     }
 }
 
@@ -57,6 +79,25 @@ async fn compound_and_formulation_crud() {
         .unwrap();
     assert_eq!(pt.name, "Cipionato de Testosterona");
 
+    // `?translations=all` embeds every stored locale for sync scripts.
+    let mut query = empty_compound_query();
+    query.search = Some("Testosterone Cypionate".to_string());
+    query.translations = Some(TranslationMode::All);
+    let listed = compounds::list(&db, "en", query).await.unwrap();
+    let item = listed
+        .data
+        .iter()
+        .find(|compound| compound.id == created.id)
+        .unwrap();
+    assert_eq!(
+        item.translations
+            .as_ref()
+            .unwrap()
+            .get("pt")
+            .map(String::as_str),
+        Some("Cipionato de Testosterona")
+    );
+
     let updated = compounds::update(
         &db,
         "en",
@@ -64,8 +105,7 @@ async fn compound_and_formulation_crud() {
         CompoundUpdateRequest {
             slug: None,
             category_id: Some(2),
-            name: Some("Test Cypionate".to_string()),
-            locales: Some(HashMap::from([("es".to_string(), "Cipionato".to_string())])),
+            name: Some(plain("Test Cypionate")),
             aliases: Some(vec!["Test C".to_string()]),
         },
     )
@@ -80,7 +120,7 @@ async fn compound_and_formulation_crud() {
         "en",
         FormulationCreateRequest {
             compound_id: updated.id,
-            name: Some("Cypionate".to_string()),
+            name: Some(plain("Cypionate")),
             half_life_days: Some(8.0),
             cmax: Some(10.5),
             tmax: Some(1.5),
@@ -90,13 +130,48 @@ async fn compound_and_formulation_crud() {
             multiplier_used: None,
             data_quality: Some("estimated".to_string()),
             notes: Some("initial".to_string()),
-            locales: Some(HashMap::from([("pt".to_string(), "Cipionato".to_string())])),
         },
     )
     .await
     .unwrap();
     assert_eq!(formulation.formulation.name.as_deref(), Some("Cypionate"));
     assert_eq!(formulation.formulation.half_life.value, Some(8.0));
+
+    let listed = formulations::list(
+        &db,
+        "en",
+        FormulationQueryParams {
+            search: None,
+            compound_id: Some(updated.id),
+            category: None,
+            model: None,
+            half_life_gte: None,
+            half_life_lte: None,
+            bioavailability_gte: None,
+            bioavailability_lte: None,
+            include_sources: None,
+            page: None,
+            limit: None,
+            sort: None,
+            order: None,
+            translations: Some(TranslationMode::All),
+        },
+    )
+    .await
+    .unwrap();
+    let item = listed
+        .data
+        .iter()
+        .find(|response| response.id == formulation.id)
+        .unwrap();
+    assert_eq!(
+        item.translations
+            .as_ref()
+            .unwrap()
+            .get("en")
+            .map(String::as_str),
+        Some("Cypionate")
+    );
     assert_eq!(formulation.data_quality, "estimated");
 
     // `Some(Some(..))` sets, `Some(None)` clears, `None` keeps.
@@ -116,7 +191,6 @@ async fn compound_and_formulation_crud() {
             multiplier_used: None,
             data_quality: Some("verified".to_string()),
             notes: Some(None),
-            locales: None,
         },
     )
     .await
@@ -124,6 +198,34 @@ async fn compound_and_formulation_crud() {
     assert_eq!(formulation.formulation.half_life.value, Some(9.5));
     assert_eq!(formulation.formulation.cmax.value, None);
     assert_eq!(formulation.data_quality, "verified");
+
+    // A keyed name adds that translation only.
+    let localized = formulations::update(
+        &db,
+        "en",
+        formulation.id,
+        FormulationUpdateRequest {
+            compound_id: None,
+            name: Some(keyed("pt", "Cipionato")),
+            half_life_days: None,
+            cmax: None,
+            tmax: None,
+            bioavailability: None,
+            model_name: None,
+            model_version: None,
+            multiplier_used: None,
+            data_quality: None,
+            notes: None,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(localized.formulation.name.as_deref(), Some("Cypionate"));
+    let pt = formulations::get_by_id(&db, "pt", formulation.id, false)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(pt.formulation.name.as_deref(), Some("Cipionato"));
 
     formulations::delete(&db, formulation.id).await.unwrap();
     assert!(matches!(
@@ -198,7 +300,6 @@ async fn mutations_validate_payloads() {
             multiplier_used: None,
             data_quality: None,
             notes: None,
-            locales: None,
         },
     )
     .await;
@@ -222,7 +323,6 @@ async fn mutations_validate_payloads() {
             multiplier_used: None,
             data_quality: None,
             notes: None,
-            locales: None,
         },
     )
     .await;

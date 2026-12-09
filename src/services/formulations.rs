@@ -5,7 +5,7 @@ use sea_orm::{
 
 use crate::{
     models::{
-        PaginationMeta,
+        NameTranslations, PaginationMeta,
         compound::SortOrder,
         formulation::{
             CompoundReference, FormulationCreateRequest, FormulationDetails,
@@ -14,8 +14,11 @@ use crate::{
         },
         source::SourceResponse,
     },
-    services::{MutationError, sources::list_for_formulation},
-    utils::{fts_query, validate_data_quality, validate_locales, validate_name},
+    services::{
+        MutationError,
+        sources::{list_for_formulation, list_for_formulations},
+    },
+    utils::{fts_query, validate_data_quality, validate_name},
 };
 
 #[derive(Debug, FromQueryResult)]
@@ -340,15 +343,28 @@ pub async fn list(
         .await?;
 
     let include_sources = params.include_sources.unwrap_or(false);
-    let mut data = Vec::new();
-    for r in rows {
-        let f = FormulationRow::from_query_result(&r, "")?;
-        let sources = if include_sources {
-            list_for_formulation(db, f.id).await?
-        } else {
-            Vec::new()
-        };
-        data.push(row_to_response(f, sources));
+    let mut formulations = Vec::with_capacity(rows.len());
+    for row in rows {
+        formulations.push(FormulationRow::from_query_result(&row, "")?);
+    }
+
+    let mut sources = if include_sources {
+        let ids = formulations.iter().map(|f| f.id).collect::<Vec<_>>();
+        list_for_formulations(db, &ids).await?
+    } else {
+        std::collections::HashMap::new()
+    };
+
+    let mut data: Vec<FormulationResponse> = formulations
+        .into_iter()
+        .map(|f| {
+            let sources = sources.remove(&f.id).unwrap_or_default();
+            row_to_response(f, sources)
+        })
+        .collect();
+
+    if params.translations.is_some() {
+        attach_formulation_names(db, &mut data).await?;
     }
 
     Ok(PaginatedFormulations {
@@ -357,19 +373,70 @@ pub async fn list(
     })
 }
 
+/// Embeds every stored name of the listed formulations.
+async fn attach_formulation_names(
+    db: &DatabaseConnection,
+    rows: &mut [FormulationResponse],
+) -> Result<(), DbErr> {
+    let ids = rows.iter().map(|row| row.id).collect::<Vec<_>>();
+    if ids.is_empty() {
+        return Ok(());
+    }
+
+    let placeholders = (1..=ids.len())
+        .map(|index| format!("?{index}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let sql = format!(
+        "SELECT formulation_id, locale, name FROM formulation_locales \
+         WHERE formulation_id IN ({placeholders})"
+    );
+    let values = ids
+        .iter()
+        .map(|id| sea_orm::Value::from(*id))
+        .collect::<Vec<_>>();
+
+    let mut translations: std::collections::BTreeMap<i64, NameTranslations> =
+        std::collections::BTreeMap::new();
+    for row in db
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
+        .await?
+    {
+        let id: i64 = row.try_get("", "formulation_id")?;
+        let locale: String = row.try_get("", "locale")?;
+        let name: String = row.try_get("", "name")?;
+        translations.entry(id).or_default().insert(locale, name);
+    }
+
+    for row in rows {
+        row.translations = translations.remove(&row.id);
+    }
+
+    Ok(())
+}
+
 pub async fn create(
     db: &DatabaseConnection,
     locale: &str,
     req: FormulationCreateRequest,
 ) -> Result<FormulationResponse, MutationError> {
-    let name = match req.name.as_deref() {
-        Some(raw) => Some(validate_name(raw, "name").map_err(MutationError::Invalid)?),
-        None => None,
+    let names = match req.name.as_ref() {
+        Some(value) => value
+            .resolve_all(locale)
+            .map_err(MutationError::Invalid)?
+            .into_iter()
+            .map(|(name_locale, text)| {
+                let name = validate_name(text, "name").map_err(MutationError::Invalid)?;
+                Ok((name_locale, name))
+            })
+            .collect::<Result<Vec<_>, MutationError>>()?,
+        None => Vec::new(),
     };
     validate_metrics(req.half_life_days, req.cmax, req.tmax, req.bioavailability)?;
-    if let Some(locales) = &req.locales {
-        validate_locales(locales).map_err(MutationError::Invalid)?;
-    }
     let data_quality = match req.data_quality.as_deref() {
         Some(raw) => validate_data_quality(raw).map_err(MutationError::Invalid)?,
         None => "unverified".to_string(),
@@ -397,7 +464,7 @@ pub async fn create(
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             [
                 req.compound_id.into(),
-                name.clone().into(),
+                names.first().map(|(_, text)| text.clone()).into(),
                 req.half_life_days.into(),
                 req.cmax.into(),
                 req.tmax.into(),
@@ -412,15 +479,8 @@ pub async fn create(
         .await?;
     let id = inserted.last_insert_id() as i64;
 
-    // Keep an `en` entry so the base name is searchable through the FTS index
-    // and is returned for English requests even when other locales exist.
-    if let Some(name) = &name {
-        upsert_locale(&tx, id, "en", name).await?;
-    }
-    if let Some(locales) = &req.locales {
-        for (locale, locale_name) in locales {
-            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
-        }
+    for (name_locale, name) in &names {
+        upsert_locale(&tx, id, name_locale, name).await?;
     }
     rebuild_fts(&tx).await?;
     tx.commit().await?;
@@ -442,13 +502,17 @@ pub async fn update(
         )));
     }
 
-    let name = match req.name {
-        None => None,
-        Some(None) => Some(None),
-        Some(Some(raw)) if raw.trim().is_empty() => Some(None),
-        Some(Some(raw)) => Some(Some(
-            validate_name(&raw, "name").map_err(MutationError::Invalid)?,
-        )),
+    let names = match req.name.as_ref() {
+        Some(value) => value
+            .resolve_all(locale)
+            .map_err(MutationError::Invalid)?
+            .into_iter()
+            .map(|(name_locale, text)| {
+                let name = validate_name(text, "name").map_err(MutationError::Invalid)?;
+                Ok((name_locale, name))
+            })
+            .collect::<Result<Vec<_>, MutationError>>()?,
+        None => Vec::new(),
     };
     let model_name = validate_optional_text(req.model_name, "model_name")?;
     let model_version = validate_optional_text(req.model_version, "model_version")?;
@@ -460,9 +524,6 @@ pub async fn update(
         req.tmax.flatten(),
         req.bioavailability.flatten(),
     )?;
-    if let Some(locales) = &req.locales {
-        validate_locales(locales).map_err(MutationError::Invalid)?;
-    }
     let data_quality = match req.data_quality.as_deref() {
         Some(raw) => Some(validate_data_quality(raw).map_err(MutationError::Invalid)?),
         None => None,
@@ -481,8 +542,13 @@ pub async fn update(
         sets.push(format!("compound_id = ?{}", values.len()));
     }
 
-    let name_locale = name.clone();
-    push_set(&mut sets, &mut values, "name", name);
+    let names_for_locale = names.clone();
+    push_set(
+        &mut sets,
+        &mut values,
+        "name",
+        names.first().map(|(_, text)| Some(text.clone())),
+    );
     push_set(&mut sets, &mut values, "half_life_days", req.half_life_days);
     push_set(&mut sets, &mut values, "cmax", req.cmax);
     push_set(&mut sets, &mut values, "tmax", req.tmax);
@@ -518,22 +584,8 @@ pub async fn update(
         .await?;
     }
 
-    match &name_locale {
-        Some(Some(name)) => upsert_locale(&tx, id, "en", name).await?,
-        Some(None) => {
-            tx.execute_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "DELETE FROM formulation_locales WHERE formulation_id = ?1 AND locale = 'en'",
-                [id.into()],
-            ))
-            .await?;
-        }
-        None => {}
-    }
-    if let Some(locales) = &req.locales {
-        for (locale_key, locale_name) in locales {
-            upsert_locale(&tx, id, locale_key, locale_name.trim()).await?;
-        }
+    for (name_locale, name) in &names_for_locale {
+        upsert_locale(&tx, id, name_locale, name).await?;
     }
 
     rebuild_fts(&tx).await?;
@@ -719,5 +771,6 @@ fn row_to_response(f: FormulationRow, sources: Vec<SourceResponse>) -> Formulati
         },
         data_quality: f.data_quality,
         sources,
+        translations: None,
     }
 }

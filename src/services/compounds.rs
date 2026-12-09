@@ -5,7 +5,7 @@ use sea_orm::{
 
 use crate::{
     models::{
-        PaginationMeta,
+        NameTranslations, PaginationMeta,
         compound::{
             CompoundCreateRequest, CompoundDetail, CompoundQueryParams, CompoundSortField,
             CompoundSummary, CompoundUpdateRequest, FormulationBrief, PaginatedCompounds,
@@ -13,7 +13,7 @@ use crate::{
         },
     },
     services::MutationError,
-    utils::{fts_query, validate_locales, validate_name, validate_slug},
+    utils::{fts_query, validate_name, validate_slug},
 };
 
 #[derive(Debug, FromQueryResult)]
@@ -179,6 +179,12 @@ pub async fn list(
         }
     }
 
+    let mut translations = if params.translations.is_some() {
+        compound_name_translations(db, &compound_ids).await?
+    } else {
+        std::collections::BTreeMap::new()
+    };
+
     let data = compounds
         .into_iter()
         .map(|c| {
@@ -190,6 +196,7 @@ pub async fn list(
                 category: c.category,
                 formulations_count: c.formulations_count,
                 aliases,
+                translations: translations.remove(&c.id),
             }
         })
         .collect();
@@ -198,6 +205,47 @@ pub async fn list(
         data,
         pagination: PaginationMeta::new(total, page, limit),
     })
+}
+
+/// Every stored name for the given compounds, grouped by compound id.
+async fn compound_name_translations(
+    db: &DatabaseConnection,
+    ids: &[i64],
+) -> Result<std::collections::BTreeMap<i64, NameTranslations>, DbErr> {
+    if ids.is_empty() {
+        return Ok(std::collections::BTreeMap::new());
+    }
+
+    let placeholders = (1..=ids.len())
+        .map(|index| format!("?{index}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let sql = format!(
+        "SELECT compound_id, locale, name FROM compound_locales \
+         WHERE compound_id IN ({placeholders})"
+    );
+    let values = ids
+        .iter()
+        .map(|id| sea_orm::Value::from(*id))
+        .collect::<Vec<_>>();
+
+    let mut translations: std::collections::BTreeMap<i64, NameTranslations> =
+        std::collections::BTreeMap::new();
+    for row in db
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
+        .await?
+    {
+        let id: i64 = row.try_get("", "compound_id")?;
+        let locale: String = row.try_get("", "locale")?;
+        let name: String = row.try_get("", "name")?;
+        translations.entry(id).or_default().insert(locale, name);
+    }
+
+    Ok(translations)
 }
 
 pub async fn get_by_id(
@@ -335,10 +383,16 @@ pub async fn create(
     req: CompoundCreateRequest,
 ) -> Result<CompoundDetail, MutationError> {
     let slug = validate_slug(&req.slug).map_err(MutationError::Invalid)?;
-    let name = validate_name(&req.name, "name").map_err(MutationError::Invalid)?;
-    if let Some(locales) = &req.locales {
-        validate_locales(locales).map_err(MutationError::Invalid)?;
-    }
+    let names = req
+        .name
+        .resolve_all(locale)
+        .map_err(MutationError::Invalid)?
+        .into_iter()
+        .map(|(name_locale, text)| {
+            let name = validate_name(text, "name").map_err(MutationError::Invalid)?;
+            Ok((name_locale, name))
+        })
+        .collect::<Result<Vec<_>, MutationError>>()?;
     let aliases = normalize_aliases(req.aliases.as_deref())?;
 
     let tx = db.begin().await?;
@@ -364,11 +418,8 @@ pub async fn create(
         .await?;
     let id = inserted.last_insert_id() as i64;
 
-    upsert_locale(&tx, id, "en", &name).await?;
-    if let Some(locales) = &req.locales {
-        for (locale, locale_name) in locales {
-            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
-        }
+    for (name_locale, name) in &names {
+        upsert_locale(&tx, id, name_locale, name).await?;
     }
     insert_aliases(&tx, id, &aliases).await?;
     rebuild_fts(&tx, &["compound_locales_fts", "compound_aliases_fts"]).await?;
@@ -394,13 +445,18 @@ pub async fn update(
         Some(raw) => Some(validate_slug(raw).map_err(MutationError::Invalid)?),
         None => None,
     };
-    let name = match req.name.as_deref() {
-        Some(raw) => Some(validate_name(raw, "name").map_err(MutationError::Invalid)?),
-        None => None,
+    let names = match req.name.as_ref() {
+        Some(value) => value
+            .resolve_all(locale)
+            .map_err(MutationError::Invalid)?
+            .into_iter()
+            .map(|(name_locale, text)| {
+                let name = validate_name(text, "name").map_err(MutationError::Invalid)?;
+                Ok((name_locale, name))
+            })
+            .collect::<Result<Vec<_>, MutationError>>()?,
+        None => Vec::new(),
     };
-    if let Some(locales) = &req.locales {
-        validate_locales(locales).map_err(MutationError::Invalid)?;
-    }
     let aliases = match req.aliases.as_deref() {
         Some(values) => Some(normalize_aliases(Some(values))?),
         None => None,
@@ -430,13 +486,8 @@ pub async fn update(
     ))
     .await?;
 
-    if let Some(name) = &name {
-        upsert_locale(&tx, id, "en", name).await?;
-    }
-    if let Some(locales) = &req.locales {
-        for (locale, locale_name) in locales {
-            upsert_locale(&tx, id, locale, locale_name.trim()).await?;
-        }
+    for (name_locale, name) in &names {
+        upsert_locale(&tx, id, name_locale, name).await?;
     }
     if let Some(aliases) = &aliases {
         tx.execute_raw(Statement::from_sql_and_values(

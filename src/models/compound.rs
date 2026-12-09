@@ -1,9 +1,7 @@
-use std::collections::HashMap;
-
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::PaginationMeta;
+use super::{LocalizedText, NameTranslations, PaginationMeta, TranslationMode};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CompoundSummary {
@@ -13,6 +11,9 @@ pub struct CompoundSummary {
     pub category: String,
     pub formulations_count: i64,
     pub aliases: Vec<String>,
+    /// Every stored name by locale, present only with `?translations=all`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub translations: Option<NameTranslations>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -51,6 +52,8 @@ pub struct CompoundQueryParams {
     pub limit: Option<i64>,
     pub sort: Option<CompoundSortField>,
     pub order: Option<SortOrder>,
+    /// Set to `all` to embed every stored name in each compound.
+    pub translations: Option<TranslationMode>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
@@ -76,22 +79,21 @@ pub struct CompoundCreateRequest {
     pub slug: String,
     /// Category id from `GET /categories`.
     pub category_id: i64,
-    /// Name stored as the `en` locale.
-    pub name: String,
-    /// Additional localized names, e.g. `{"pt": "Testosterona"}`.
-    pub locales: Option<HashMap<String, String>>,
+    /// Localized name. A plain string is stored in the request language; use
+    /// `{"i18n_key": "pt", "translation": "Testosterona"}` for another locale.
+    pub name: LocalizedText,
     /// Trade names and synonyms; the full list is searchable.
     pub aliases: Option<Vec<String>>,
 }
 
-/// All fields are optional; omitted fields keep their current value. `locales`
-/// entries are added or updated, while `aliases` replaces its previous set.
+/// All fields are optional; omitted fields keep their current value, while
+/// `aliases` replaces its previous set.
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct CompoundUpdateRequest {
     pub slug: Option<String>,
     pub category_id: Option<i64>,
-    /// Updates the `en` locale name.
-    pub name: Option<String>,
-    pub locales: Option<HashMap<String, String>>,
+    /// Updates the name in the request language, or in `i18n_key` when the
+    /// object form is used.
+    pub name: Option<LocalizedText>,
     pub aliases: Option<Vec<String>>,
 }
