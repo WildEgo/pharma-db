@@ -40,6 +40,8 @@ fn new_compound(slug: &str) -> CompoundCreateRequest {
             ("pt", "Cipionato de Testosterona"),
         ]),
         aliases: Some(vec!["Test C".to_string(), "Depo-Testosterone".to_string()]),
+        display_unit: None,
+        display_unit_ratio: None,
     }
 }
 
@@ -107,6 +109,9 @@ async fn compound_and_formulation_crud() {
             category_id: Some(2),
             name: Some(plain("Test Cypionate")),
             aliases: Some(vec!["Test C".to_string()]),
+            display_unit: None,
+            display_unit_ratio: None,
+            clear_display_unit: None,
         },
     )
     .await
@@ -253,6 +258,44 @@ async fn compound_and_formulation_crud() {
     query.search = Some("Depo".to_string());
     let found = compounds::list(&db, "en", query).await.unwrap();
     assert!(found.data.is_empty());
+}
+
+#[tokio::test]
+async fn display_unit_round_trip() {
+    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+
+    let created = compounds::create(
+        &db,
+        "en",
+        CompoundCreateRequest {
+            display_unit: Some("IU".to_string()),
+            display_unit_ratio: Some(3.0),
+            ..new_compound("hgh-test")
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(created.display_unit.as_deref(), Some("IU"));
+    assert_eq!(created.display_unit_ratio, Some(3.0));
+
+    let cleared = compounds::update(
+        &db,
+        "en",
+        "hgh-test",
+        CompoundUpdateRequest {
+            slug: None,
+            category_id: None,
+            name: None,
+            aliases: None,
+            display_unit: None,
+            display_unit_ratio: None,
+            clear_display_unit: Some(true),
+        },
+    )
+    .await
+    .unwrap();
+    assert!(cleared.display_unit.is_none());
+    assert!(cleared.display_unit_ratio.is_none());
 }
 
 #[tokio::test]

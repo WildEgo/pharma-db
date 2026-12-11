@@ -53,10 +53,7 @@
       "category_slug": "steroids",
       "name": "Testosterone",
       "slug": "testosterone",
-      "aliases": [
-        "Testosterone",
-        "Test"
-      ],
+      "aliases": ["Testosterone", "Test"],
       "locales": {
         "en": "Testosterone",
         "pt": "Testosterona",
@@ -71,9 +68,7 @@
       "category_slug": "steroids",
       "name": "Boldenone",
       "slug": "boldenone",
-      "aliases": [
-        "Boldenone"
-      ],
+      "aliases": ["Boldenone"],
       "locales": {
         "en": "Boldenone",
         "pt": "Boldenona",
@@ -88,11 +83,7 @@
       "category_slug": "steroids",
       "name": "Estradiol",
       "slug": "estradiol",
-      "aliases": [
-        "Estradiol",
-        "Oestradiol",
-        "E2"
-      ],
+      "aliases": ["Estradiol", "Oestradiol", "E2"],
       "locales": {
         "en": "Estradiol",
         "pt": "Estradiol",
@@ -107,10 +98,7 @@
       "category_slug": "steroids",
       "name": "Progesterone",
       "slug": "progesterone",
-      "aliases": [
-        "Progesterone",
-        "P4"
-      ],
+      "aliases": ["Progesterone", "P4"],
       "locales": {
         "en": "Progesterone",
         "pt": "Progesterona",
@@ -125,12 +113,7 @@
       "category_slug": "steroids",
       "name": "T3 (Triiodothyronine)",
       "slug": "t3-triiodothyronine",
-      "aliases": [
-        "T3",
-        "Triiodothyronine",
-        "Cytomel",
-        "Liothyronine"
-      ],
+      "aliases": ["T3", "Triiodothyronine", "Cytomel", "Liothyronine"],
       "locales": {
         "en": "T3 (Triiodothyronine)",
         "pt": "T3 (Tri-iodotironina)",
@@ -145,10 +128,7 @@
       "category_slug": "steroids",
       "name": "Trenbolone",
       "slug": "trenbolone",
-      "aliases": [
-        "Trenbolone",
-        "Tren"
-      ],
+      "aliases": ["Trenbolone", "Tren"],
       "locales": {
         "en": "Trenbolone",
         "pt": "Trembolona",
@@ -163,11 +143,7 @@
       "category_slug": "steroids",
       "name": "Trestolone Acetate (MENT)",
       "slug": "trestolone-acetate-ment",
-      "aliases": [
-        "MENT",
-        "Trestolone",
-        "Trestolone Acetate"
-      ],
+      "aliases": ["MENT", "Trestolone", "Trestolone Acetate"],
       "locales": {
         "en": "Trestolone Acetate (MENT)",
         "pt": "Acetato de Trestolona (MENT)",
@@ -182,11 +158,7 @@
       "category_slug": "steroids",
       "name": "Masteron",
       "slug": "masteron",
-      "aliases": [
-        "Masteron",
-        "Drostanolone",
-        "Masto"
-      ],
+      "aliases": ["Masteron", "Drostanolone", "Masto"],
       "locales": {
         "en": "Masteron",
         "pt": "Masteron",
@@ -201,10 +173,7 @@
       "category_slug": "steroids",
       "name": "Mesterolone (Proviron)",
       "slug": "mesterolone-proviron",
-      "aliases": [
-        "Proviron",
-        "Mesterolone"
-      ],
+      "aliases": ["Proviron", "Mesterolone"],
       "locales": {
         "en": "Mesterolone (Proviron)",
         "pt": "Mesterolona (Proviron)",
@@ -219,12 +188,7 @@
       "category_slug": "steroids",
       "name": "Nandrolone (Deca/NPP)",
       "slug": "nandrolone-deca-npp",
-      "aliases": [
-        "Nandrolone",
-        "Deca",
-        "Deca-Durabolin",
-        "NPP"
-      ],
+      "aliases": ["Nandrolone", "Deca", "Deca-Durabolin", "NPP"],
       "locales": {
         "en": "Nandrolone (Deca/NPP)",
         "pt": "Nandrolona (Deca/NPP)",
@@ -239,11 +203,7 @@
       "category_slug": "steroids",
       "name": "Boldenone Undecylenate (Equipoise)",
       "slug": "boldenone-undecylenate-equipoise",
-      "aliases": [
-        "Equipoise",
-        "Boldenone Undecylenate",
-        "EQ"
-      ],
+      "aliases": ["Equipoise", "Boldenone Undecylenate", "EQ"],
       "locales": {
         "en": "Boldenone Undecylenate (Equipoise)",
         "pt": "Undecilenato de Boldenona (Equipoise)",
@@ -258,11 +218,7 @@
       "category_slug": "steroids",
       "name": "Dihydroboldenone (DHB)",
       "slug": "dihydroboldenone-dhb",
-      "aliases": [
-        "DHB",
-        "Dihydroboldenone",
-        "1-Testosterone"
-      ],
+      "aliases": ["DHB", "Dihydroboldenone", "1-Testosterone"],
       "locales": {
         "en": "Dihydroboldenone (DHB)",
         "pt": "Di-hidroboldenona (DHB)",
@@ -277,11 +233,7 @@
       "category_slug": "steroids",
       "name": "Primobolan",
       "slug": "primobolan",
-      "aliases": [
-        "Primobolan",
-        "Methenolone",
-        "Primo"
-      ],
+      "aliases": ["Primobolan", "Methenolone", "Primo"],
       "locales": {
         "en": "Primobolan",
         "pt": "Primobolan",
@@ -296,11 +248,7 @@
       "category_slug": "steroids",
       "name": "Halotestin",
       "slug": "halotestin",
-      "aliases": [
-        "Halotestin",
-        "Fluoxymesterone",
-        "Halo"
-      ],
+      "aliases": ["Halotestin", "Fluoxymesterone", "Halo"],
       "locales": {
         "en": "Halotestin",
         "pt": "Halotestin",
@@ -315,11 +263,7 @@
       "category_slug": "steroids",
       "name": "Anadrol",
       "slug": "anadrol",
-      "aliases": [
-        "Anadrol",
-        "Oxymetholone",
-        "Anapolon"
-      ],
+      "aliases": ["Anadrol", "Oxymetholone", "Anapolon"],
       "locales": {
         "en": "Anadrol",
         "pt": "Anadrol",
@@ -334,12 +278,7 @@
       "category_slug": "steroids",
       "name": "Dianabol",
       "slug": "dianabol",
-      "aliases": [
-        "Dianabol",
-        "Methandienone",
-        "Methandrostenolone",
-        "Dbol"
-      ],
+      "aliases": ["Dianabol", "Methandienone", "Methandrostenolone", "Dbol"],
       "locales": {
         "en": "Dianabol",
         "pt": "Dianabol",
@@ -354,12 +293,7 @@
       "category_slug": "steroids",
       "name": "Turinabol",
       "slug": "turinabol",
-      "aliases": [
-        "Turinabol",
-        "Tbol",
-        "Oral Turinabol",
-        "CDMT"
-      ],
+      "aliases": ["Turinabol", "Tbol", "Oral Turinabol", "CDMT"],
       "locales": {
         "en": "Turinabol",
         "pt": "Turinabol",
@@ -374,11 +308,7 @@
       "category_slug": "steroids",
       "name": "Winstrol",
       "slug": "winstrol",
-      "aliases": [
-        "Winstrol",
-        "Stanozolol",
-        "Winny"
-      ],
+      "aliases": ["Winstrol", "Stanozolol", "Winny"],
       "locales": {
         "en": "Winstrol",
         "pt": "Winstrol",
@@ -393,10 +323,7 @@
       "category_slug": "steroids",
       "name": "Anavar",
       "slug": "anavar",
-      "aliases": [
-        "Anavar",
-        "Oxandrolone"
-      ],
+      "aliases": ["Anavar", "Oxandrolone"],
       "locales": {
         "en": "Anavar",
         "pt": "Anavar",
@@ -411,10 +338,7 @@
       "category_slug": "steroids",
       "name": "Superdrol",
       "slug": "superdrol",
-      "aliases": [
-        "Superdrol",
-        "Methasterone"
-      ],
+      "aliases": ["Superdrol", "Methasterone"],
       "locales": {
         "en": "Superdrol",
         "pt": "Superdrol",
@@ -429,11 +353,9 @@
       "category_slug": "peptides",
       "name": "HCG (100 IU ≈ 0.01 mg / 10 μg)",
       "slug": "hcg",
-      "aliases": [
-        "HCG",
-        "Human Chorionic Gonadotropin",
-        "Pregnyl"
-      ],
+      "display_unit": "IU",
+      "display_unit_ratio": 10000.0,
+      "aliases": ["HCG", "Human Chorionic Gonadotropin", "Pregnyl"],
       "locales": {
         "en": "HCG (Human Chorionic Gonadotropin)",
         "pt": "HCG (Gonadotrofina Coriônica Humana)",
@@ -446,13 +368,11 @@
       "category_id": 2,
       "category_name": "Peptides",
       "category_slug": "peptides",
-      "name": "Human Growth Hormone (HGH) (1mg ≈ 3 IU)",
+      "name": "Human Growth Hormone (HGH)",
       "slug": "hgh",
-      "aliases": [
-        "HGH",
-        "Human Growth Hormone",
-        "Somatropin"
-      ],
+      "display_unit": "IU",
+      "display_unit_ratio": 3.0,
+      "aliases": ["HGH", "Human Growth Hormone", "Somatropin"],
       "locales": {
         "en": "Human Growth Hormone (HGH)",
         "pt": "Hormônio do Crescimento Humano (HGH)",
@@ -467,12 +387,7 @@
       "category_slug": "peptides",
       "name": "Semaglutide",
       "slug": "semaglutide",
-      "aliases": [
-        "Semaglutide",
-        "Ozempic",
-        "Wegovy",
-        "Rybelsus"
-      ],
+      "aliases": ["Semaglutide", "Ozempic", "Wegovy", "Rybelsus"],
       "locales": {
         "en": "Semaglutide",
         "pt": "Semaglutida",
@@ -487,11 +402,7 @@
       "category_slug": "peptides",
       "name": "Tirzepatide (Mounjaro)",
       "slug": "tirzepatide-mounjaro",
-      "aliases": [
-        "Tirzepatide",
-        "Mounjaro",
-        "Zepbound"
-      ],
+      "aliases": ["Tirzepatide", "Mounjaro", "Zepbound"],
       "locales": {
         "en": "Tirzepatide (Mounjaro)",
         "pt": "Tirzepatida (Mounjaro)",
@@ -506,10 +417,7 @@
       "category_slug": "peptides",
       "name": "Retatrutide",
       "slug": "retatrutide",
-      "aliases": [
-        "Retatrutide",
-        "LY3437943"
-      ],
+      "aliases": ["Retatrutide", "LY3437943"],
       "locales": {
         "en": "Retatrutide",
         "pt": "Retatrutida",
@@ -524,10 +432,7 @@
       "category_slug": "peptides",
       "name": "Mazdutide",
       "slug": "mazdutide",
-      "aliases": [
-        "Mazdutide",
-        "IBI362"
-      ],
+      "aliases": ["Mazdutide", "IBI362"],
       "locales": {
         "en": "Mazdutide",
         "pt": "Mazdutida",
@@ -542,10 +447,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "DNP",
       "slug": "dnp",
-      "aliases": [
-        "DNP",
-        "2,4-Dinitrophenol"
-      ],
+      "aliases": ["DNP", "2,4-Dinitrophenol"],
       "locales": {
         "en": "DNP (2,4-Dinitrophenol)",
         "pt": "DNP (2,4-Dinitrofenol)",
@@ -560,10 +462,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Arimidex",
       "slug": "arimidex",
-      "aliases": [
-        "Arimidex",
-        "Anastrozole"
-      ],
+      "aliases": ["Arimidex", "Anastrozole"],
       "locales": {
         "en": "Arimidex (Anastrozole)",
         "pt": "Arimidex (Anastrozol)",
@@ -578,10 +477,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Aromasin",
       "slug": "aromasin",
-      "aliases": [
-        "Aromasin",
-        "Exemestane"
-      ],
+      "aliases": ["Aromasin", "Exemestane"],
       "locales": {
         "en": "Aromasin (Exemestane)",
         "pt": "Aromasin (Exemestano)",
@@ -596,11 +492,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Clenbuterol (Oral)",
       "slug": "clenbuterol",
-      "aliases": [
-        "Clenbuterol",
-        "Clen",
-        "Spiropent"
-      ],
+      "aliases": ["Clenbuterol", "Clen", "Spiropent"],
       "locales": {
         "en": "Clenbuterol",
         "pt": "Clenbuterol",
@@ -615,10 +507,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Nolvadex (Tamoxifen)",
       "slug": "nolvadex-tamoxifen",
-      "aliases": [
-        "Nolvadex",
-        "Tamoxifen"
-      ],
+      "aliases": ["Nolvadex", "Tamoxifen"],
       "locales": {
         "en": "Nolvadex (Tamoxifen)",
         "pt": "Nolvadex (Tamoxifeno)",
@@ -633,11 +522,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Clomid",
       "slug": "clomid",
-      "aliases": [
-        "Clomid",
-        "Clomiphene",
-        "Clomifene"
-      ],
+      "aliases": ["Clomid", "Clomiphene", "Clomifene"],
       "locales": {
         "en": "Clomid (Clomiphene)",
         "pt": "Clomid (Clomifeno)",
@@ -652,11 +537,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Cabergoline",
       "slug": "cabergoline",
-      "aliases": [
-        "Cabergoline",
-        "Dostinex",
-        "Caber"
-      ],
+      "aliases": ["Cabergoline", "Dostinex", "Caber"],
       "locales": {
         "en": "Cabergoline",
         "pt": "Cabergolina",
@@ -671,10 +552,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Letrozole",
       "slug": "letrozole",
-      "aliases": [
-        "Letrozole",
-        "Femara"
-      ],
+      "aliases": ["Letrozole", "Femara"],
       "locales": {
         "en": "Letrozole",
         "pt": "Letrozol",
@@ -689,10 +567,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Nebivolol",
       "slug": "nebivolol",
-      "aliases": [
-        "Nebivolol",
-        "Bystolic"
-      ],
+      "aliases": ["Nebivolol", "Bystolic"],
       "locales": {
         "en": "Nebivolol",
         "pt": "Nebivolol",
@@ -707,10 +582,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Telmistartan",
       "slug": "telmistartan",
-      "aliases": [
-        "Telmisartan",
-        "Micardis"
-      ],
+      "aliases": ["Telmisartan", "Micardis"],
       "locales": {
         "en": "Telmisartan",
         "pt": "Telmisartana",
@@ -725,10 +597,7 @@
       "category_slug": "pharmaceuticals-chemicals",
       "name": "Tadalafil",
       "slug": "tadalafil",
-      "aliases": [
-        "Tadalafil",
-        "Cialis"
-      ],
+      "aliases": ["Tadalafil", "Cialis"],
       "locales": {
         "en": "Tadalafil",
         "pt": "Tadalafila",
@@ -743,11 +612,7 @@
       "category_slug": "sarms",
       "name": "Ostarine (MK-2866 / Enobosarm)",
       "slug": "ostarine-mk-2866",
-      "aliases": [
-        "Ostarine",
-        "MK-2866",
-        "Enobosarm"
-      ],
+      "aliases": ["Ostarine", "MK-2866", "Enobosarm"],
       "locales": {
         "en": "Ostarine (MK-2866 / Enobosarm)",
         "pt": "Ostarina (MK-2866 / Enobosarm)",
@@ -762,12 +627,7 @@
       "category_slug": "sarms",
       "name": "Ligandrol (LGD-4033)",
       "slug": "ligandrol-lgd-4033",
-      "aliases": [
-        "Ligandrol",
-        "LGD-4033",
-        "VK5211",
-        "Anabolicum"
-      ],
+      "aliases": ["Ligandrol", "LGD-4033", "VK5211", "Anabolicum"],
       "locales": {
         "en": "Ligandrol (LGD-4033)",
         "pt": "Ligandrol (LGD-4033)",
@@ -782,11 +642,7 @@
       "category_slug": "sarms",
       "name": "Andarine (S4)",
       "slug": "andarine-s4",
-      "aliases": [
-        "Andarine",
-        "S4",
-        "GTx-007"
-      ],
+      "aliases": ["Andarine", "S4", "GTx-007"],
       "locales": {
         "en": "Andarine (S4)",
         "pt": "Andarina (S4)",
@@ -801,11 +657,7 @@
       "category_slug": "sarms",
       "name": "Testolone (RAD-140)",
       "slug": "testolone-rad-140",
-      "aliases": [
-        "Testolone",
-        "RAD-140",
-        "RAD140"
-      ],
+      "aliases": ["Testolone", "RAD-140", "RAD140"],
       "locales": {
         "en": "Testolone (RAD-140)",
         "pt": "Testolona (RAD-140)",
@@ -820,11 +672,7 @@
       "category_slug": "sarms",
       "name": "Cardarine (GW-501516)",
       "slug": "cardarine-gw-501516",
-      "aliases": [
-        "Cardarine",
-        "GW-501516",
-        "Endurobol"
-      ],
+      "aliases": ["Cardarine", "GW-501516", "Endurobol"],
       "locales": {
         "en": "Cardarine (GW-501516)",
         "pt": "Cardarina (GW-501516)",
@@ -839,10 +687,7 @@
       "category_slug": "sarms",
       "name": "S-23",
       "slug": "s-23",
-      "aliases": [
-        "S-23",
-        "S23"
-      ],
+      "aliases": ["S-23", "S23"],
       "locales": {
         "en": "S-23",
         "pt": "S-23",
@@ -856,31 +701,19 @@
       "id": "basic",
       "name": "Basic",
       "description": "One-compartment exponential elimination model C(t) = C0 * 2^(-t / t1/2). Uses half-life only.",
-      "parameters": [
-        "half_life"
-      ]
+      "parameters": ["half_life"]
     },
     {
       "id": "advanced",
       "name": "Advanced",
       "description": "Two-compartment Bateman pharmacokinetic model with first-order absorption and elimination. Calibrated from half-life, Cmax, Tmax, and bioavailability.",
-      "parameters": [
-        "half_life",
-        "cmax",
-        "tmax",
-        "bioavailability"
-      ]
+      "parameters": ["half_life", "cmax", "tmax", "bioavailability"]
     },
     {
       "id": "advanced_linear_regression",
       "name": "Advanced + Linear Regression",
       "description": "Advanced Bateman pharmacokinetic model with absorption and clearance calibrated via linear regression against human clinical study concentration timepoints.",
-      "parameters": [
-        "half_life",
-        "cmax",
-        "tmax",
-        "bioavailability"
-      ]
+      "parameters": ["half_life", "cmax", "tmax", "bioavailability"]
     }
   ],
   "sources": [
@@ -1549,10 +1382,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        1,
-        2
-      ]
+      "source_ids": [1, 2]
     },
     {
       "id": 2,
@@ -1573,11 +1403,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        3,
-        4,
-        2
-      ]
+      "source_ids": [3, 4, 2]
     },
     {
       "id": 3,
@@ -1598,9 +1424,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "The men then were given 25 mg testosterone propionate-19-d3, im, at 0800 h.\nThe maximum plasma testosterone-19-d3 levels (15.0 ng/ml for subject 1 and 11.5 ng/ml for subject 2) occurred between 24 and 27 h.\nEndogenous testosterone levels just before the administration of testosterone prOpionate-19-d3 were 7.2 ng/ml in subject 1 and 7.5 ng/ml in subject 2.\nBefore studying the disposition of testosterone propionate, we determined the levels of endogenous plasma testosterone for 4 days in the two normal men (Fig. 1). The mean plasma testosterone concentration in subject 1 was 6.6 ng/ml, with a range of 4.0-8.9 ng/ml. Subject 2 had a mean value of 6.9 ng/ml and a range of 4.7-9.3 ng/ml.",
-      "source_ids": [
-        5
-      ]
+      "source_ids": [5]
     },
     {
       "id": 4,
@@ -1621,11 +1445,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        6,
-        7,
-        8
-      ]
+      "source_ids": [6, 7, 8]
     },
     {
       "id": 5,
@@ -1646,10 +1466,7 @@
       "multiplier_used": "No",
       "data_quality": "estimated",
       "notes": "Estimated values using:",
-      "source_ids": [
-        9,
-        10
-      ]
+      "source_ids": [9, 10]
     },
     {
       "id": 6,
@@ -1691,10 +1508,7 @@
       "multiplier_used": "Yes, to align with 28 days pharmacokinetics in the study (995ng/dl Cmax)",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        11,
-        12
-      ]
+      "source_ids": [11, 12]
     },
     {
       "id": 8,
@@ -1715,9 +1529,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        13
-      ]
+      "source_ids": [13]
     },
     {
       "id": 9,
@@ -1738,9 +1550,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        13
-      ]
+      "source_ids": [13]
     },
     {
       "id": 10,
@@ -1761,9 +1571,7 @@
       "multiplier_used": "Yes, to more closely match other esters. Reference values from study used horses.",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        14
-      ]
+      "source_ids": [14]
     },
     {
       "id": 11,
@@ -1784,9 +1592,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        15
-      ]
+      "source_ids": [15]
     },
     {
       "id": 12,
@@ -1807,9 +1613,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        16
-      ]
+      "source_ids": [16]
     },
     {
       "id": 13,
@@ -1830,9 +1634,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        17
-      ]
+      "source_ids": [17]
     },
     {
       "id": 14,
@@ -1853,9 +1655,7 @@
       "multiplier_used": "---",
       "data_quality": "estimated",
       "notes": "Cloned settings from Testosterone Cypionate",
-      "source_ids": [
-        18
-      ]
+      "source_ids": [18]
     },
     {
       "id": 15,
@@ -1876,11 +1676,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        19,
-        20,
-        21
-      ]
+      "source_ids": [19, 20, 21]
     },
     {
       "id": 16,
@@ -1901,9 +1697,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        22
-      ]
+      "source_ids": [22]
     },
     {
       "id": 17,
@@ -1924,10 +1718,7 @@
       "multiplier_used": "Yes - to more closely match graphs within recent study (n=24)",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        23,
-        24
-      ]
+      "source_ids": [23, 24]
     },
     {
       "id": 18,
@@ -1948,10 +1739,7 @@
       "multiplier_used": "Yes - to more closely match graphs within study",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        25,
-        26
-      ]
+      "source_ids": [25, 26]
     },
     {
       "id": 19,
@@ -1972,10 +1760,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        25,
-        26
-      ]
+      "source_ids": [25, 26]
     },
     {
       "id": 20,
@@ -1991,9 +1776,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        27
-      ]
+      "source_ids": [27]
     },
     {
       "id": 21,
@@ -2014,9 +1797,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        28
-      ]
+      "source_ids": [28]
     },
     {
       "id": 22,
@@ -2037,9 +1818,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        28
-      ]
+      "source_ids": [28]
     },
     {
       "id": 23,
@@ -2060,9 +1839,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        28
-      ]
+      "source_ids": [28]
     },
     {
       "id": 24,
@@ -2078,9 +1855,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        29
-      ]
+      "source_ids": [29]
     },
     {
       "id": 25,
@@ -2101,9 +1876,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        30
-      ]
+      "source_ids": [30]
     },
     {
       "id": 26,
@@ -2124,9 +1897,7 @@
       "multiplier_used": "No",
       "data_quality": "low_confidence",
       "notes": "Numerous sources but none of a high quality.",
-      "source_ids": [
-        31
-      ]
+      "source_ids": [31]
     },
     {
       "id": 27,
@@ -2142,9 +1913,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        32
-      ]
+      "source_ids": [32]
     },
     {
       "id": 28,
@@ -2165,10 +1934,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        33,
-        34
-      ]
+      "source_ids": [33, 34]
     },
     {
       "id": 29,
@@ -2189,9 +1955,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        35
-      ]
+      "source_ids": [35]
     },
     {
       "id": 30,
@@ -2207,9 +1971,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        36
-      ]
+      "source_ids": [36]
     },
     {
       "id": 31,
@@ -2225,9 +1987,7 @@
       "multiplier_used": "Yes",
       "data_quality": "estimated",
       "notes": "Numerous sources but none of a high quality.",
-      "source_ids": [
-        37
-      ]
+      "source_ids": [37]
     },
     {
       "id": 32,
@@ -2248,9 +2008,7 @@
       "multiplier_used": "No",
       "data_quality": "low_confidence",
       "notes": "Numerous sources but none of a high quality.",
-      "source_ids": [
-        38
-      ]
+      "source_ids": [38]
     },
     {
       "id": 33,
@@ -2271,9 +2029,7 @@
       "multiplier_used": "Yes",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        39
-      ]
+      "source_ids": [39]
     },
     {
       "id": 34,
@@ -2289,9 +2045,7 @@
       "multiplier_used": "No",
       "data_quality": "estimated",
       "notes": "(data available in full paper)\nEstimated first-pass loss of fluoxymesterone is 43%",
-      "source_ids": [
-        40
-      ]
+      "source_ids": [40]
     },
     {
       "id": 35,
@@ -2307,9 +2061,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        41
-      ]
+      "source_ids": [41]
     },
     {
       "id": 36,
@@ -2325,9 +2077,7 @@
       "multiplier_used": "Yes, to match other orals with tmax etc",
       "data_quality": "estimated",
       "notes": "No reliable bioavailability data",
-      "source_ids": [
-        42
-      ]
+      "source_ids": [42]
     },
     {
       "id": 37,
@@ -2343,10 +2093,7 @@
       "multiplier_used": "Yes, to match other orals with tmax etc",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        43,
-        44
-      ]
+      "source_ids": [43, 44]
     },
     {
       "id": 38,
@@ -2367,10 +2114,7 @@
       "multiplier_used": "Yes, to match other orals with tmax etc",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        39,
-        45
-      ]
+      "source_ids": [39, 45]
     },
     {
       "id": 39,
@@ -2391,9 +2135,7 @@
       "multiplier_used": "Yes",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        36
-      ]
+      "source_ids": [36]
     },
     {
       "id": 40,
@@ -2409,9 +2151,7 @@
       "multiplier_used": "Yes",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        46
-      ]
+      "source_ids": [46]
     },
     {
       "id": 41,
@@ -2427,9 +2167,7 @@
       "multiplier_used": "Yes",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        47
-      ]
+      "source_ids": [47]
     },
     {
       "id": 42,
@@ -2445,10 +2183,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        48,
-        49
-      ]
+      "source_ids": [48, 49]
     },
     {
       "id": 43,
@@ -2464,10 +2199,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        50,
-        51
-      ]
+      "source_ids": [50, 51]
     },
     {
       "id": 44,
@@ -2488,10 +2220,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        52,
-        53
-      ]
+      "source_ids": [52, 53]
     },
     {
       "id": 45,
@@ -2512,10 +2241,7 @@
       "multiplier_used": "Yes, to match injectable levels",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        54,
-        55
-      ]
+      "source_ids": [54, 55]
     },
     {
       "id": 46,
@@ -2531,10 +2257,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        56,
-        57
-      ]
+      "source_ids": [56, 57]
     },
     {
       "id": 47,
@@ -2550,9 +2273,7 @@
       "multiplier_used": "No",
       "data_quality": "low_confidence",
       "notes": "No good source for bioavailability",
-      "source_ids": [
-        58
-      ]
+      "source_ids": [58]
     },
     {
       "id": 48,
@@ -2568,9 +2289,7 @@
       "multiplier_used": "No",
       "data_quality": "estimated",
       "notes": "Half life range 7.3–44.8 days. Assuming log-normal distribution. Estimated mean of 18.1 days using Geometric Mean. May not be accurate.",
-      "source_ids": [
-        59
-      ]
+      "source_ids": [59]
     },
     {
       "id": 49,
@@ -2586,10 +2305,7 @@
       "multiplier_used": "No",
       "data_quality": "low_confidence",
       "notes": "estimates from Figure 4\n\nNo good source for bioavailability",
-      "source_ids": [
-        60,
-        61
-      ]
+      "source_ids": [60, 61]
     },
     {
       "id": 50,
@@ -2605,11 +2321,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        62,
-        63,
-        64
-      ]
+      "source_ids": [62, 63, 64]
     },
     {
       "id": 51,
@@ -2625,10 +2337,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        65,
-        66
-      ]
+      "source_ids": [65, 66]
     },
     {
       "id": 52,
@@ -2644,9 +2353,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        67
-      ]
+      "source_ids": [67]
     },
     {
       "id": 53,
@@ -2662,11 +2369,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        68,
-        69,
-        70
-      ]
+      "source_ids": [68, 69, 70]
     },
     {
       "id": 54,
@@ -2682,10 +2385,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        71,
-        72
-      ]
+      "source_ids": [71, 72]
     },
     {
       "id": 55,
@@ -2701,11 +2401,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        73,
-        74,
-        75
-      ]
+      "source_ids": [73, 74, 75]
     },
     {
       "id": 56,
@@ -2721,9 +2417,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        76
-      ]
+      "source_ids": [76]
     },
     {
       "id": 57,
@@ -2739,10 +2433,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        77,
-        78
-      ]
+      "source_ids": [77, 78]
     },
     {
       "id": 58,
@@ -2758,10 +2449,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        79,
-        80
-      ]
+      "source_ids": [79, 80]
     },
     {
       "id": 59,
@@ -2777,9 +2465,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        81
-      ]
+      "source_ids": [81]
     },
     {
       "id": 60,
@@ -2795,10 +2481,7 @@
       "multiplier_used": "Yes, to match levels of LGD (with better pharmacokinetic data) at similar standard dosing (5mg LGD and 15mg Ostarine)",
       "data_quality": "estimated",
       "notes": "",
-      "source_ids": [
-        82,
-        83
-      ]
+      "source_ids": [82, 83]
     },
     {
       "id": 61,
@@ -2814,10 +2497,7 @@
       "multiplier_used": "No",
       "data_quality": "estimated",
       "notes": "Estimated tmax and cmax from 1mg dosage using graph by measuring pixels.",
-      "source_ids": [
-        84,
-        85
-      ]
+      "source_ids": [84, 85]
     },
     {
       "id": 62,
@@ -2833,11 +2513,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "In dogs so likely inaccurate. Dosage converted using:",
-      "source_ids": [
-        82,
-        86,
-        87
-      ]
+      "source_ids": [82, 86, 87]
     },
     {
       "id": 63,
@@ -2853,9 +2529,7 @@
       "multiplier_used": "No",
       "data_quality": "unverified",
       "notes": "",
-      "source_ids": [
-        88
-      ]
+      "source_ids": [88]
     },
     {
       "id": 64,
@@ -2871,10 +2545,7 @@
       "multiplier_used": "Yes, to more closely match levels of other SARMs",
       "data_quality": "estimated",
       "notes": "No good source for half life.",
-      "source_ids": [
-        89,
-        90
-      ]
+      "source_ids": [89, 90]
     },
     {
       "id": 65,
@@ -2890,10 +2561,7 @@
       "multiplier_used": "Yes, to more closely match levels of other SARMs",
       "data_quality": "estimated",
       "notes": "No good sources",
-      "source_ids": [
-        91,
-        92
-      ]
+      "source_ids": [91, 92]
     }
   ]
 }

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::{LocalizedText, NameTranslations, PaginationMeta, TranslationMode};
+use super::{LocalizedText, NameTranslations, PaginationMeta, TranslationMode, double_option};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CompoundSummary {
@@ -11,6 +11,12 @@ pub struct CompoundSummary {
     pub category: String,
     pub formulations_count: i64,
     pub aliases: Vec<String>,
+    /// Unit the dose is displayed in, e.g. `IU`. Doses are stored in milligrams.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_unit: Option<String>,
+    /// How many display units make one milligram, e.g. `3.0` when 3 IU = 1 mg.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_unit_ratio: Option<f64>,
     /// Every stored name by locale, present only with `?translations=all`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub translations: Option<NameTranslations>,
@@ -35,6 +41,12 @@ pub struct CompoundDetail {
     pub slug: String,
     pub category: String,
     pub aliases: Vec<String>,
+    /// Unit the dose is displayed in, e.g. `IU`. Doses are stored in milligrams.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_unit: Option<String>,
+    /// How many display units make one milligram, e.g. `3.0` when 3 IU = 1 mg.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_unit_ratio: Option<f64>,
     pub formulations: Vec<FormulationBrief>,
 }
 
@@ -84,6 +96,10 @@ pub struct CompoundCreateRequest {
     pub name: LocalizedText,
     /// Trade names and synonyms; the full list is searchable.
     pub aliases: Option<Vec<String>>,
+    /// Unit the dose is displayed in, e.g. `IU`. Defaults to milligrams when omitted.
+    pub display_unit: Option<String>,
+    /// How many display units make one milligram, e.g. `3.0` when 3 IU = 1 mg.
+    pub display_unit_ratio: Option<f64>,
 }
 
 /// All fields are optional; omitted fields keep their current value, while
@@ -96,4 +112,13 @@ pub struct CompoundUpdateRequest {
     /// object form is used.
     pub name: Option<LocalizedText>,
     pub aliases: Option<Vec<String>>,
+    /// Unit the dose is displayed in. Send an empty string to go back to milligrams.
+    #[serde(default, deserialize_with = "double_option")]
+    pub display_unit: Option<Option<String>>,
+    /// How many display units make one milligram.
+    #[serde(default, deserialize_with = "double_option")]
+    pub display_unit_ratio: Option<Option<f64>>,
+    /// Set to `true` to clear the display unit and its ratio.
+    #[serde(default)]
+    pub clear_display_unit: Option<bool>,
 }

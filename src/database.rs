@@ -57,7 +57,9 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         CREATE TABLE IF NOT EXISTS compounds (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
-            slug TEXT NOT NULL UNIQUE
+            slug TEXT NOT NULL UNIQUE,
+            display_unit TEXT,
+            display_unit_ratio REAL
         );
 
         CREATE TABLE IF NOT EXISTS compound_locales (
@@ -140,6 +142,21 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         }
     }
 
+    // Databases created before display units existed gain the columns here;
+    // SQLite has no `ADD COLUMN IF NOT EXISTS`.
+    for (table, column, definition) in [
+        ("compounds", "display_unit", "TEXT"),
+        ("compounds", "display_unit_ratio", "REAL"),
+    ] {
+        if !column_exists(db, table, column).await? {
+            db.execute_raw(Statement::from_string(
+                DatabaseBackend::Sqlite,
+                format!("ALTER TABLE {table} ADD COLUMN {column} {definition}"),
+            ))
+            .await?;
+        }
+    }
+
     // FTS5 Tables
     let fts_ddl = r#"
         CREATE VIRTUAL TABLE IF NOT EXISTS compound_locales_fts USING fts5(
@@ -194,6 +211,50 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         let tx = db.begin().await?;
         seed_data(&tx).await?;
         tx.commit().await?;
+    }
+
+    // Seed-provided display units also reach databases seeded before the
+    // columns existed, without overwriting values edited through the API.
+    backfill_display_units(db).await?;
+
+    Ok(())
+}
+
+async fn column_exists(db: &DatabaseConnection, table: &str, column: &str) -> Result<bool> {
+    let rows = db
+        .query_all_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            format!("PRAGMA table_info({table})"),
+        ))
+        .await?;
+    Ok(rows.iter().any(|row| {
+        row.try_get::<String>("", "name")
+            .map(|name| name == column)
+            .unwrap_or(false)
+    }))
+}
+
+async fn backfill_display_units(db: &DatabaseConnection) -> Result<()> {
+    let seed_content = include_str!("../data/seed.json");
+    let value: serde_json::Value = serde_json::from_str(seed_content)?;
+    let Some(compounds) = value["compounds"].as_array() else {
+        return Ok(());
+    };
+
+    for compound in compounds {
+        let (Some(slug), Some(unit)) =
+            (compound["slug"].as_str(), compound["display_unit"].as_str())
+        else {
+            continue;
+        };
+        let ratio = compound["display_unit_ratio"].as_f64().unwrap_or(1.0);
+        db.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "UPDATE compounds SET display_unit = ?1, display_unit_ratio = ?2 \
+             WHERE slug = ?3 AND display_unit IS NULL",
+            [unit.into(), ratio.into(), slug.into()],
+        ))
+        .await?;
     }
 
     Ok(())
@@ -253,11 +314,20 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
             let id = c["id"].as_i64().unwrap();
             let cat_id = c["category_id"].as_i64().unwrap();
             let slug = c["slug"].as_str().unwrap();
+            let unit_sql = c["display_unit"]
+                .as_str()
+                .map(|u| format!("'{}'", u.replace('\'', "''")))
+                .unwrap_or_else(|| "NULL".to_string());
+            let ratio_sql = c["display_unit_ratio"]
+                .as_f64()
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "NULL".to_string());
 
             db.execute_raw(Statement::from_string(
                 DatabaseBackend::Sqlite,
                 format!(
-                    "INSERT INTO compounds (id, category_id, slug) VALUES ({id}, {cat_id}, '{slug}')"
+                    "INSERT INTO compounds (id, category_id, slug, display_unit, display_unit_ratio) \
+                     VALUES ({id}, {cat_id}, '{slug}', {unit_sql}, {ratio_sql})"
                 ),
             ))
             .await?;

@@ -245,6 +245,8 @@ compound_data = {
     },
     "HCG (100 IU ≈ 0.01 mg / 10 μg)": {
         "slug": "hcg",
+        "display_unit": "IU",
+        "display_unit_ratio": 10000.0,
         "aliases": ["HCG", "Human Chorionic Gonadotropin", "Pregnyl"],
         "locales": {
             "en": "HCG (Human Chorionic Gonadotropin)",
@@ -255,6 +257,8 @@ compound_data = {
     },
     "Human Growth Hormone (HGH) (1mg ≈ 3 IU)": {
         "slug": "hgh",
+        "display_unit": "IU",
+        "display_unit_ratio": 3.0,
         "aliases": ["HGH", "Human Growth Hormone", "Somatropin"],
         "locales": {
             "en": "Human Growth Hormone (HGH)",
@@ -607,7 +611,7 @@ def main():
             cat_name = r["Category"].strip()
             cat_slug = category_translations[cat_name]["slug"]
             cat_id = cat_slug_to_id[cat_slug]
-            compounds.append({
+            compound = {
                 "id": c_id,
                 "category_id": cat_id,
                 "category_name": cat_name,
@@ -616,7 +620,12 @@ def main():
                 "slug": c_meta["slug"],
                 "aliases": c_meta["aliases"],
                 "locales": c_meta["locales"]
-            })
+            }
+            # Compounds dosed in IU or another unit keep their conversion.
+            if "display_unit" in c_meta:
+                compound["display_unit"] = c_meta["display_unit"]
+                compound["display_unit_ratio"] = c_meta["display_unit_ratio"]
+            compounds.append(compound)
 
     # Sources registry
     sources = []

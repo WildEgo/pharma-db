@@ -23,6 +23,8 @@ struct CompoundRow {
     name: String,
     category: String,
     formulations_count: i64,
+    display_unit: Option<String>,
+    display_unit_ratio: Option<f64>,
 }
 
 #[derive(Debug, FromQueryResult)]
@@ -130,7 +132,9 @@ pub async fn list(
                 ),
                 cat.slug
             ) AS category,
-            (SELECT COUNT(*) FROM formulations f WHERE f.compound_id = c.id) AS formulations_count
+            (SELECT COUNT(*) FROM formulations f WHERE f.compound_id = c.id) AS formulations_count,
+            c.display_unit,
+            c.display_unit_ratio
         FROM compounds c
         JOIN categories cat ON cat.id = c.category_id
         {match_join}
@@ -196,6 +200,8 @@ pub async fn list(
                 category: c.category,
                 formulations_count: c.formulations_count,
                 aliases,
+                display_unit: c.display_unit,
+                display_unit_ratio: c.display_unit_ratio,
                 translations: translations.remove(&c.id),
             }
         })
@@ -284,7 +290,9 @@ pub async fn get_by_id(
                 ),
                 cat.slug
             ) AS category,
-            0 as formulations_count
+            0 as formulations_count,
+            c.display_unit,
+            c.display_unit_ratio
         FROM compounds c
         JOIN categories cat ON cat.id = c.category_id
         WHERE {where_clause}
@@ -373,6 +381,8 @@ pub async fn get_by_id(
         slug: c.slug,
         category: c.category,
         aliases,
+        display_unit: c.display_unit,
+        display_unit_ratio: c.display_unit_ratio,
         formulations,
     }))
 }
@@ -394,6 +404,7 @@ pub async fn create(
         })
         .collect::<Result<Vec<_>, MutationError>>()?;
     let aliases = normalize_aliases(req.aliases.as_deref())?;
+    let display = normalize_display_unit(req.display_unit.as_deref(), req.display_unit_ratio)?;
 
     let tx = db.begin().await?;
 
@@ -412,8 +423,14 @@ pub async fn create(
     let inserted = tx
         .execute_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
-            "INSERT INTO compounds (category_id, slug) VALUES (?1, ?2)",
-            [req.category_id.into(), slug.into()],
+            "INSERT INTO compounds (category_id, slug, display_unit, display_unit_ratio)
+             VALUES (?1, ?2, ?3, ?4)",
+            [
+                req.category_id.into(),
+                slug.into(),
+                display.as_ref().map(|(unit, _)| unit.clone()).into(),
+                display.as_ref().map(|(_, ratio)| *ratio).into(),
+            ],
         ))
         .await?;
     let id = inserted.last_insert_id() as i64;
@@ -461,6 +478,7 @@ pub async fn update(
         Some(values) => Some(normalize_aliases(Some(values))?),
         None => None,
     };
+    let display = display_update(&req)?;
 
     let tx = db.begin().await?;
 
@@ -485,6 +503,34 @@ pub async fn update(
         [slug.into(), req.category_id.into(), id.into()],
     ))
     .await?;
+
+    match display {
+        Some(DisplayUpdate::Clear) => {
+            tx.execute_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                "UPDATE compounds SET display_unit = NULL, display_unit_ratio = NULL WHERE id = ?1",
+                [id.into()],
+            ))
+            .await?;
+        }
+        Some(DisplayUpdate::Set(unit, ratio)) => {
+            tx.execute_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                "UPDATE compounds SET display_unit = ?1, display_unit_ratio = ?2 WHERE id = ?3",
+                [unit.into(), ratio.into(), id.into()],
+            ))
+            .await?;
+        }
+        Some(DisplayUpdate::Ratio(ratio)) => {
+            tx.execute_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                "UPDATE compounds SET display_unit_ratio = ?1 WHERE id = ?2",
+                [ratio.into(), id.into()],
+            ))
+            .await?;
+        }
+        None => {}
+    }
 
     for (name_locale, name) in &names {
         upsert_locale(&tx, id, name_locale, name).await?;
@@ -630,6 +676,66 @@ async fn rebuild_fts<C: ConnectionTrait>(conn: &C, tables: &[&str]) -> Result<()
         .await?;
     }
     Ok(())
+}
+
+/// Turns the request's optional display unit and ratio into a validated pair.
+///
+/// A unit without a ratio means one display unit per milligram; a ratio without
+/// a unit is ignored because there is nothing to display it in.
+fn normalize_display_unit(
+    unit: Option<&str>,
+    ratio: Option<f64>,
+) -> Result<Option<(String, f64)>, MutationError> {
+    let Some(unit) = unit.map(str::trim).filter(|unit| !unit.is_empty()) else {
+        return Ok(None);
+    };
+    if unit.chars().count() > 16 {
+        return Err(MutationError::Invalid(
+            "display_unit must be at most 16 characters".into(),
+        ));
+    }
+    let ratio = ratio.unwrap_or(1.0);
+    validate_display_ratio(ratio)?;
+    Ok(Some((unit.to_string(), ratio)))
+}
+
+fn validate_display_ratio(ratio: f64) -> Result<(), MutationError> {
+    if !ratio.is_finite() || ratio <= 0.0 {
+        return Err(MutationError::Invalid(
+            "display_unit_ratio must be a positive number".into(),
+        ));
+    }
+    Ok(())
+}
+
+enum DisplayUpdate {
+    Clear,
+    Set(String, f64),
+    Ratio(f64),
+}
+
+fn display_update(req: &CompoundUpdateRequest) -> Result<Option<DisplayUpdate>, MutationError> {
+    if req.clear_display_unit.unwrap_or(false) {
+        return Ok(Some(DisplayUpdate::Clear));
+    }
+
+    match req.display_unit.as_ref() {
+        Some(Some(unit)) => {
+            let ratio = req.display_unit_ratio.flatten();
+            match normalize_display_unit(Some(unit), ratio)? {
+                Some((unit, ratio)) => Ok(Some(DisplayUpdate::Set(unit, ratio))),
+                None => Ok(Some(DisplayUpdate::Clear)),
+            }
+        }
+        Some(None) => Ok(Some(DisplayUpdate::Clear)),
+        None => match req.display_unit_ratio.flatten() {
+            Some(ratio) => {
+                validate_display_ratio(ratio)?;
+                Ok(Some(DisplayUpdate::Ratio(ratio)))
+            }
+            None => Ok(None),
+        },
+    }
 }
 
 fn normalize_aliases(aliases: Option<&[String]>) -> Result<Vec<String>, MutationError> {
