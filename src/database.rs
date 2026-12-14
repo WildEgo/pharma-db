@@ -1,8 +1,8 @@
-use anyhow::Result;
-use db_common::database::{analyze_if_needed, sqlite_options};
+use anyhow::{Result, anyhow};
+use db_common::database::sqlite_options;
 use sea_orm::{
     ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr,
-    Statement, TransactionTrait,
+    Statement, TransactionTrait, Value,
 };
 use tracing::info;
 
@@ -33,57 +33,50 @@ async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnect
         .await
         .map_err(|e| DbErr::Custom(e.to_string()))?;
 
-    analyze_if_needed(&db).await?;
-
     Ok(db)
 }
 
-async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
-    // 1. Create tables
-    let schema_ddl = r#"
-        CREATE TABLE IF NOT EXISTS categories (
+/// Schema migrations, applied in order and recorded in `schema_migrations`.
+/// Each entry is a list of complete statements: they are never split on `;`,
+/// so a comment or a trigger body containing one cannot break them.
+const MIGRATIONS: &[&[&str]] = &[&[
+    r#"CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             slug TEXT NOT NULL UNIQUE
-        );
-
-        CREATE TABLE IF NOT EXISTS category_locales (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS category_locales (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(category_id, locale)
-        );
-
-        CREATE TABLE IF NOT EXISTS compounds (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS compounds (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
             slug TEXT NOT NULL UNIQUE,
             display_unit TEXT,
             display_unit_ratio REAL
-        );
-
-        CREATE TABLE IF NOT EXISTS compound_locales (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS compound_locales (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             compound_id INTEGER NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(compound_id, locale)
-        );
-
-        CREATE TABLE IF NOT EXISTS compound_aliases (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS compound_aliases (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             compound_id INTEGER NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             alias TEXT NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS models (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS models (
             id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             description TEXT NOT NULL,
             parameters TEXT NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS formulations (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS formulations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             compound_id INTEGER NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             name TEXT,
@@ -96,51 +89,88 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
             multiplier_used TEXT,
             data_quality TEXT NOT NULL DEFAULT 'unverified',
             notes TEXT
-        );
-
-        CREATE TABLE IF NOT EXISTS formulation_locales (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS formulation_locales (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             formulation_id INTEGER NOT NULL REFERENCES formulations(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(formulation_id, locale)
-        );
-
-        CREATE TABLE IF NOT EXISTS sources (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS sources (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             url TEXT UNIQUE,
             title TEXT NOT NULL,
             notes TEXT,
             source_type TEXT NOT NULL DEFAULT 'scientific_study'
-        );
-
-        CREATE TABLE IF NOT EXISTS formulation_sources (
+        )"#,
+    r#"CREATE TABLE IF NOT EXISTS formulation_sources (
             formulation_id INTEGER NOT NULL REFERENCES formulations(id) ON DELETE CASCADE,
             source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
             notes TEXT,
             PRIMARY KEY (formulation_id, source_id)
-        );
+        )"#,
+    r#"-- Indexes
+        CREATE INDEX IF NOT EXISTS idx_compounds_category ON compounds(category_id)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_compounds_slug ON compounds(slug)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_formulations_compound ON formulations(compound_id)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_formulations_half_life ON formulations(half_life_days)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_category_locales ON category_locales(locale, category_id)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_compound_locales ON compound_locales(locale, compound_id)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_formulation_locales ON formulation_locales(locale, formulation_id)"#,
+]];
 
-        -- Indexes
-        CREATE INDEX IF NOT EXISTS idx_compounds_category ON compounds(category_id);
-        CREATE INDEX IF NOT EXISTS idx_compounds_slug ON compounds(slug);
-        CREATE INDEX IF NOT EXISTS idx_formulations_compound ON formulations(compound_id);
-        CREATE INDEX IF NOT EXISTS idx_formulations_half_life ON formulations(half_life_days);
-        CREATE INDEX IF NOT EXISTS idx_category_locales ON category_locales(locale, category_id);
-        CREATE INDEX IF NOT EXISTS idx_compound_locales ON compound_locales(locale, compound_id);
-        CREATE INDEX IF NOT EXISTS idx_formulation_locales ON formulation_locales(locale, formulation_id);
-    "#;
+async fn migrate(db: &DatabaseConnection) -> Result<()> {
+    db.execute_raw(Statement::from_string(
+        DatabaseBackend::Sqlite,
+        "CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )"
+        .to_owned(),
+    ))
+    .await?;
 
-    for stmt in schema_ddl.split(';') {
-        let trimmed = stmt.trim();
-        if !trimmed.is_empty() {
-            db.execute_raw(Statement::from_string(
+    let applied: i64 = db
+        .query_one_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            "SELECT COALESCE(MAX(version), 0) AS version FROM schema_migrations".to_owned(),
+        ))
+        .await?
+        .map(|row| row.try_get("", "version"))
+        .transpose()?
+        .unwrap_or(0);
+
+    for (index, statements) in MIGRATIONS.iter().enumerate() {
+        let version = (index + 1) as i64;
+        if version <= applied {
+            continue;
+        }
+
+        let tx = db.begin().await?;
+        for statement in *statements {
+            tx.execute_raw(Statement::from_string(
                 DatabaseBackend::Sqlite,
-                trimmed.to_owned(),
+                (*statement).to_owned(),
             ))
             .await?;
         }
+        tx.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "INSERT INTO schema_migrations (version) VALUES (?1)",
+            [version.into()],
+        ))
+        .await?;
+        tx.commit().await?;
+
+        info!(version, "applied schema migration");
     }
+
+    Ok(())
+}
+
+async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
+    migrate(db).await?;
 
     // Databases created before display units existed gain the columns here;
     // SQLite has no `ADD COLUMN IF NOT EXISTS`.
@@ -157,33 +187,66 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         }
     }
 
-    // FTS5 Tables
+    // FTS5 Tables. `remove_diacritics 2` folds accents, so "acucar" finds
+    // "Açúcar", matching the food catalogue's search behaviour.
     let fts_ddl = r#"
         CREATE VIRTUAL TABLE IF NOT EXISTS compound_locales_fts USING fts5(
             name,
             content='compound_locales',
-            content_rowid='id'
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
         );
 
         CREATE VIRTUAL TABLE IF NOT EXISTS compound_aliases_fts USING fts5(
             alias,
             content='compound_aliases',
-            content_rowid='id'
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
         );
 
         CREATE VIRTUAL TABLE IF NOT EXISTS formulation_locales_fts USING fts5(
             name,
             content='formulation_locales',
-            content_rowid='id'
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
         );
 
         CREATE VIRTUAL TABLE IF NOT EXISTS sources_fts USING fts5(
             title,
             notes,
             content='sources',
-            content_rowid='id'
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
         );
     "#;
+
+    // `CREATE VIRTUAL TABLE IF NOT EXISTS` cannot change a tokenizer already
+    // recorded in the schema, so a database created before accent folding keeps
+    // the old one. Drop those indexes once (their content tables are untouched)
+    // so they are recreated and rebuilt below.
+    let fts_tables = [
+        "compound_locales_fts",
+        "compound_aliases_fts",
+        "formulation_locales_fts",
+        "sources_fts",
+    ];
+    let mut stale_fts = Vec::new();
+    for table in fts_tables {
+        if !fts_tokenizer_is_current(db, table).await? {
+            stale_fts.push(table);
+        }
+    }
+    for table in &stale_fts {
+        info!(
+            table,
+            "recreating FTS index with accent-insensitive tokenizer"
+        );
+        db.execute_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            format!("DROP TABLE {table}"),
+        ))
+        .await?;
+    }
 
     for stmt in fts_ddl.split(';') {
         let trimmed = stmt.trim();
@@ -194,6 +257,70 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
             ))
             .await?;
         }
+    }
+
+    for table in &stale_fts {
+        db.execute_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            format!("INSERT INTO {table}({table}) VALUES('rebuild')"),
+        ))
+        .await?;
+    }
+
+    // Keep the external-content indexes in sync with their content tables, so
+    // a mutation only re-indexes the rows it touched. Without these, search
+    // returned stale tokens and every write had to rebuild the whole index.
+    // Each statement runs whole: a trigger body contains semicolons, so the
+    // naive `split(';')` used for plain DDL would tear it apart.
+    let fts_triggers: &[&str] = &[
+        "CREATE TRIGGER IF NOT EXISTS compound_locales_fts_ai AFTER INSERT ON compound_locales BEGIN
+            INSERT INTO compound_locales_fts(rowid, name) VALUES (new.id, new.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS compound_locales_fts_ad AFTER DELETE ON compound_locales BEGIN
+            INSERT INTO compound_locales_fts(compound_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS compound_locales_fts_au AFTER UPDATE ON compound_locales BEGIN
+            INSERT INTO compound_locales_fts(compound_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
+            INSERT INTO compound_locales_fts(rowid, name) VALUES (new.id, new.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS compound_aliases_fts_ai AFTER INSERT ON compound_aliases BEGIN
+            INSERT INTO compound_aliases_fts(rowid, alias) VALUES (new.id, new.alias);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS compound_aliases_fts_ad AFTER DELETE ON compound_aliases BEGIN
+            INSERT INTO compound_aliases_fts(compound_aliases_fts, rowid, alias) VALUES ('delete', old.id, old.alias);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS compound_aliases_fts_au AFTER UPDATE ON compound_aliases BEGIN
+            INSERT INTO compound_aliases_fts(compound_aliases_fts, rowid, alias) VALUES ('delete', old.id, old.alias);
+            INSERT INTO compound_aliases_fts(rowid, alias) VALUES (new.id, new.alias);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS formulation_locales_fts_ai AFTER INSERT ON formulation_locales BEGIN
+            INSERT INTO formulation_locales_fts(rowid, name) VALUES (new.id, new.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS formulation_locales_fts_ad AFTER DELETE ON formulation_locales BEGIN
+            INSERT INTO formulation_locales_fts(formulation_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS formulation_locales_fts_au AFTER UPDATE ON formulation_locales BEGIN
+            INSERT INTO formulation_locales_fts(formulation_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
+            INSERT INTO formulation_locales_fts(rowid, name) VALUES (new.id, new.name);
+        END",
+        "CREATE TRIGGER IF NOT EXISTS sources_fts_ai AFTER INSERT ON sources BEGIN
+            INSERT INTO sources_fts(rowid, title, notes) VALUES (new.id, new.title, COALESCE(new.notes, ''));
+        END",
+        "CREATE TRIGGER IF NOT EXISTS sources_fts_ad AFTER DELETE ON sources BEGIN
+            INSERT INTO sources_fts(sources_fts, rowid, title, notes) VALUES ('delete', old.id, old.title, COALESCE(old.notes, ''));
+        END",
+        "CREATE TRIGGER IF NOT EXISTS sources_fts_au AFTER UPDATE ON sources BEGIN
+            INSERT INTO sources_fts(sources_fts, rowid, title, notes) VALUES ('delete', old.id, old.title, COALESCE(old.notes, ''));
+            INSERT INTO sources_fts(rowid, title, notes) VALUES (new.id, new.title, COALESCE(new.notes, ''));
+        END",
+    ];
+
+    for trigger in fts_triggers {
+        db.execute_raw(Statement::from_string(
+            DatabaseBackend::Sqlite,
+            (*trigger).to_owned(),
+        ))
+        .await?;
     }
 
     // Check if seeded
@@ -218,6 +345,24 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
     backfill_display_units(db).await?;
 
     Ok(())
+}
+
+async fn fts_tokenizer_is_current(db: &DatabaseConnection, table: &str) -> Result<bool> {
+    let row = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            [table.into()],
+        ))
+        .await?;
+
+    Ok(match row {
+        None => true,
+        Some(row) => row
+            .try_get::<String>("", "sql")
+            .map(|sql| sql.contains("remove_diacritics"))
+            .unwrap_or(true),
+    })
 }
 
 async fn column_exists(db: &DatabaseConnection, table: &str, column: &str) -> Result<bool> {
@@ -262,240 +407,222 @@ async fn backfill_display_units(db: &DatabaseConnection) -> Result<()> {
 
 async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     info!("Seeding pharmaceutical database from seed.json...");
-    let seed_content = include_str!("../data/seed.json");
-    let v: serde_json::Value = serde_json::from_str(seed_content)?;
+    let v: serde_json::Value = serde_json::from_str(include_str!("../data/seed.json"))?;
+
+    // Rows are collected per table and written in batched multi-row inserts,
+    // so a seed costs a handful of statements instead of one per row.
 
     // 1. Categories
-    if let Some(categories) = v["categories"].as_array() {
-        for cat in categories {
-            let id = cat["id"].as_i64().unwrap();
-            let slug = cat["slug"].as_str().unwrap();
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!("INSERT INTO categories (id, slug) VALUES ({id}, '{slug}')"),
-            ))
-            .await?;
+    let mut categories: Vec<Vec<Value>> = Vec::new();
+    let mut category_locales: Vec<Vec<Value>> = Vec::new();
+    for cat in v["categories"].as_array().into_iter().flatten() {
+        let id = json_i64(cat, "id")?;
+        let slug = json_str(cat, "slug")?;
+        categories.push(vec![id.into(), slug.into()]);
 
-            if let Some(locales) = cat["locales"].as_object() {
-                for (loc, name) in locales {
-                    let n = name.as_str().unwrap().replace('\'', "''");
-                    db.execute_raw(Statement::from_string(
-                        DatabaseBackend::Sqlite,
-                        format!(
-                            "INSERT INTO category_locales (category_id, locale, name) VALUES ({id}, '{loc}', '{n}')"
-                        ),
-                    ))
-                    .await?;
-                }
-            }
+        for (loc, name) in cat["locales"].as_object().into_iter().flatten() {
+            category_locales.push(vec![
+                id.into(),
+                loc.as_str().into(),
+                name.as_str().unwrap_or_default().into(),
+            ]);
         }
     }
+    insert_rows(db, "categories (id, slug)", &categories).await?;
+    insert_rows(
+        db,
+        "category_locales (category_id, locale, name)",
+        &category_locales,
+    )
+    .await?;
 
     // 2. Models
-    if let Some(models) = v["models"].as_array() {
-        for m in models {
-            let id = m["id"].as_str().unwrap();
-            let name = m["name"].as_str().unwrap().replace('\'', "''");
-            let desc = m["description"].as_str().unwrap().replace('\'', "''");
-            let params = serde_json::to_string(&m["parameters"])?.replace('\'', "''");
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "INSERT INTO models (id, name, description, parameters) VALUES ('{id}', '{name}', '{desc}', '{params}')"
-                ),
-            ))
-            .await?;
-        }
+    let mut models: Vec<Vec<Value>> = Vec::new();
+    for m in v["models"].as_array().into_iter().flatten() {
+        models.push(vec![
+            json_str(m, "id")?.into(),
+            json_str(m, "name")?.into(),
+            json_str(m, "description")?.into(),
+            serde_json::to_string(&m["parameters"])?.into(),
+        ]);
     }
+    insert_rows(db, "models (id, name, description, parameters)", &models).await?;
 
     // 3. Compounds
-    if let Some(compounds) = v["compounds"].as_array() {
-        for c in compounds {
-            let id = c["id"].as_i64().unwrap();
-            let cat_id = c["category_id"].as_i64().unwrap();
-            let slug = c["slug"].as_str().unwrap();
-            let unit_sql = c["display_unit"]
-                .as_str()
-                .map(|u| format!("'{}'", u.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let ratio_sql = c["display_unit_ratio"]
-                .as_f64()
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "NULL".to_string());
+    let mut compounds: Vec<Vec<Value>> = Vec::new();
+    let mut compound_locales: Vec<Vec<Value>> = Vec::new();
+    let mut compound_aliases: Vec<Vec<Value>> = Vec::new();
+    for c in v["compounds"].as_array().into_iter().flatten() {
+        let id = json_i64(c, "id")?;
+        compounds.push(vec![
+            id.into(),
+            json_i64(c, "category_id")?.into(),
+            json_str(c, "slug")?.into(),
+            Value::String(opt_str(c, "display_unit")),
+            Value::Double(opt_f64(c, "display_unit_ratio")),
+        ]);
 
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "INSERT INTO compounds (id, category_id, slug, display_unit, display_unit_ratio) \
-                     VALUES ({id}, {cat_id}, '{slug}', {unit_sql}, {ratio_sql})"
-                ),
-            ))
-            .await?;
+        for (loc, name) in c["locales"].as_object().into_iter().flatten() {
+            compound_locales.push(vec![
+                id.into(),
+                loc.as_str().into(),
+                name.as_str().unwrap_or_default().into(),
+            ]);
+        }
 
-            if let Some(locales) = c["locales"].as_object() {
-                for (loc, name) in locales {
-                    let n = name.as_str().unwrap().replace('\'', "''");
-                    db.execute_raw(Statement::from_string(
-                        DatabaseBackend::Sqlite,
-                        format!(
-                            "INSERT INTO compound_locales (compound_id, locale, name) VALUES ({id}, '{loc}', '{n}')"
-                        ),
-                    ))
-                    .await?;
-                }
-            }
-
-            if let Some(aliases) = c["aliases"].as_array() {
-                for a in aliases {
-                    if let Some(alias_str) = a.as_str() {
-                        let a_esc = alias_str.replace('\'', "''");
-                        db.execute_raw(Statement::from_string(
-                            DatabaseBackend::Sqlite,
-                            format!(
-                                "INSERT INTO compound_aliases (compound_id, alias) VALUES ({id}, '{a_esc}')"
-                            ),
-                        ))
-                        .await?;
-                    }
-                }
+        for alias in c["aliases"].as_array().into_iter().flatten() {
+            if let Some(alias) = alias.as_str() {
+                compound_aliases.push(vec![id.into(), alias.into()]);
             }
         }
     }
+    insert_rows(
+        db,
+        "compounds (id, category_id, slug, display_unit, display_unit_ratio)",
+        &compounds,
+    )
+    .await?;
+    insert_rows(
+        db,
+        "compound_locales (compound_id, locale, name)",
+        &compound_locales,
+    )
+    .await?;
+    insert_rows(
+        db,
+        "compound_aliases (compound_id, alias)",
+        &compound_aliases,
+    )
+    .await?;
 
     // 4. Sources
-    if let Some(sources) = v["sources"].as_array() {
-        for s in sources {
-            let id = s["id"].as_i64().unwrap();
-            let url_sql = s["url"]
-                .as_str()
-                .map(|u| format!("'{}'", u.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let title = s["title"].as_str().unwrap().replace('\'', "''");
-            let notes_sql = s["notes"]
-                .as_str()
-                .map(|n| format!("'{}'", n.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let s_type = s["source_type"].as_str().unwrap();
-
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "INSERT INTO sources (id, url, title, notes, source_type) VALUES ({id}, {url_sql}, '{title}', {notes_sql}, '{s_type}')"
-                ),
-            ))
-            .await?;
-        }
+    let mut sources: Vec<Vec<Value>> = Vec::new();
+    for s in v["sources"].as_array().into_iter().flatten() {
+        sources.push(vec![
+            json_i64(s, "id")?.into(),
+            Value::String(opt_str(s, "url")),
+            json_str(s, "title")?.into(),
+            Value::String(opt_str(s, "notes")),
+            json_str(s, "source_type")?.into(),
+        ]);
     }
+    insert_rows(db, "sources (id, url, title, notes, source_type)", &sources).await?;
 
     // 5. Formulations
-    if let Some(formulations) = v["formulations"].as_array() {
-        for f in formulations {
-            let id = f["id"].as_i64().unwrap();
-            let compound_id = f["compound_id"].as_i64().unwrap();
-            let name_sql = f["name"]
-                .as_str()
-                .map(|n| format!("'{}'", n.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let hl_sql = f["half_life"]
-                .as_f64()
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "NULL".to_string());
-            let cmax_sql = f["cmax"]
-                .as_f64()
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "NULL".to_string());
-            let tmax_sql = f["tmax"]
-                .as_f64()
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "NULL".to_string());
-            let bio_sql = f["bioavailability"]
-                .as_f64()
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "NULL".to_string());
-            let model_name_sql = f["model_name"]
-                .as_str()
-                .map(|m| format!("'{}'", m.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let model_ver_sql = f["model_version"]
-                .as_str()
-                .map(|v| format!("'{}'", v.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let mult_sql = f["multiplier_used"]
-                .as_str()
-                .map(|m| format!("'{}'", m.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
-            let quality = f["data_quality"].as_str().unwrap_or("unverified");
-            let notes_sql = f["notes"]
-                .as_str()
-                .map(|n| format!("'{}'", n.replace('\'', "''")))
-                .unwrap_or_else(|| "NULL".to_string());
+    let mut formulations: Vec<Vec<Value>> = Vec::new();
+    let mut formulation_locales: Vec<Vec<Value>> = Vec::new();
+    let mut formulation_sources: Vec<Vec<Value>> = Vec::new();
+    for f in v["formulations"].as_array().into_iter().flatten() {
+        let id = json_i64(f, "id")?;
+        formulations.push(vec![
+            id.into(),
+            json_i64(f, "compound_id")?.into(),
+            Value::String(opt_str(f, "name")),
+            Value::Double(opt_f64(f, "half_life")),
+            Value::Double(opt_f64(f, "cmax")),
+            Value::Double(opt_f64(f, "tmax")),
+            Value::Double(opt_f64(f, "bioavailability")),
+            Value::String(opt_str(f, "model_name")),
+            Value::String(opt_str(f, "model_version")),
+            Value::String(opt_str(f, "multiplier_used")),
+            f["data_quality"].as_str().unwrap_or("unverified").into(),
+            Value::String(opt_str(f, "notes")),
+        ]);
 
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "INSERT INTO formulations (id, compound_id, name, half_life_days, cmax, tmax, bioavailability, model_name, model_version, multiplier_used, data_quality, notes)
-                     VALUES ({id}, {compound_id}, {name_sql}, {hl_sql}, {cmax_sql}, {tmax_sql}, {bio_sql}, {model_name_sql}, {model_ver_sql}, {mult_sql}, '{quality}', {notes_sql})"
-                ),
-            ))
-            .await?;
+        for (loc, name) in f["locales"].as_object().into_iter().flatten() {
+            formulation_locales.push(vec![
+                id.into(),
+                loc.as_str().into(),
+                name.as_str().unwrap_or_default().into(),
+            ]);
+        }
 
-            if let Some(locales) = f["locales"].as_object() {
-                for (loc, name) in locales {
-                    let n = name.as_str().unwrap().replace('\'', "''");
-                    db.execute_raw(Statement::from_string(
-                        DatabaseBackend::Sqlite,
-                        format!(
-                            "INSERT INTO formulation_locales (formulation_id, locale, name) VALUES ({id}, '{loc}', '{n}')"
-                        ),
-                    ))
-                    .await?;
-                }
-            }
-
-            if let Some(source_ids) = f["source_ids"].as_array() {
-                for s_id in source_ids {
-                    let s_i = s_id.as_i64().unwrap();
-                    db.execute_raw(Statement::from_string(
-                        DatabaseBackend::Sqlite,
-                        format!(
-                            "INSERT OR IGNORE INTO formulation_sources (formulation_id, source_id) VALUES ({id}, {s_i})"
-                        ),
-                    ))
-                    .await?;
-                }
-            }
+        for source_id in f["source_ids"].as_array().into_iter().flatten() {
+            let source_id = source_id
+                .as_i64()
+                .ok_or_else(|| anyhow!("seed: source_ids must be integers"))?;
+            formulation_sources.push(vec![id.into(), source_id.into()]);
         }
     }
-
-    // Populate FTS5 indices
-    db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO compound_locales_fts (rowid, name) SELECT id, name FROM compound_locales"
-            .to_owned(),
-    ))
+    insert_rows(
+        db,
+        "formulations (id, compound_id, name, half_life_days, cmax, tmax, bioavailability, \
+         model_name, model_version, multiplier_used, data_quality, notes)",
+        &formulations,
+    )
+    .await?;
+    insert_rows(
+        db,
+        "formulation_locales (formulation_id, locale, name)",
+        &formulation_locales,
+    )
+    .await?;
+    insert_rows(
+        db,
+        "formulation_sources (formulation_id, source_id)",
+        &formulation_sources,
+    )
     .await?;
 
-    db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO compound_aliases_fts (rowid, alias) SELECT id, alias FROM compound_aliases"
-            .to_owned(),
-    ))
-    .await?;
-
-    db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO formulation_locales_fts (rowid, name) SELECT id, name FROM formulation_locales"
-            .to_owned(),
-    ))
-    .await?;
-
-    db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO sources_fts (rowid, title, notes) SELECT id, title, COALESCE(notes, '') FROM sources"
-            .to_owned(),
-    ))
-    .await?;
+    // The FTS indexes are maintained by triggers as rows are inserted above.
 
     info!("Database successfully seeded!");
     Ok(())
+}
+
+/// Keeps a batched insert under SQLite's bind-variable limit.
+const MAX_SEED_PARAMS: usize = 900;
+
+/// Writes `rows` into `target` (a table plus its column list) as multi-row
+/// inserts, chunked so one statement never binds too many parameters.
+async fn insert_rows<C: ConnectionTrait>(db: &C, target: &str, rows: &[Vec<Value>]) -> Result<()> {
+    let Some(width) = rows.first().map(Vec::len).filter(|width| *width > 0) else {
+        return Ok(());
+    };
+    let rows_per_statement = (MAX_SEED_PARAMS / width).max(1);
+
+    for chunk in rows.chunks(rows_per_statement) {
+        let mut values = Vec::with_capacity(chunk.len() * width);
+        let mut tuples = Vec::with_capacity(chunk.len());
+
+        for row in chunk {
+            let start = values.len() + 1;
+            let placeholders = (start..start + row.len())
+                .map(|index| format!("?{index}"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            tuples.push(format!("({placeholders})"));
+            values.extend(row.iter().cloned());
+        }
+
+        let sql = format!("INSERT INTO {target} VALUES {}", tuples.join(", "));
+        db.execute_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
+        .await?;
+    }
+
+    Ok(())
+}
+
+fn json_i64(value: &serde_json::Value, key: &str) -> Result<i64> {
+    value[key]
+        .as_i64()
+        .ok_or_else(|| anyhow!("seed: missing integer '{key}'"))
+}
+
+fn json_str<'a>(value: &'a serde_json::Value, key: &str) -> Result<&'a str> {
+    value[key]
+        .as_str()
+        .ok_or_else(|| anyhow!("seed: missing string '{key}'"))
+}
+
+fn opt_str(value: &serde_json::Value, key: &str) -> Option<String> {
+    value[key].as_str().map(str::to_owned)
+}
+
+fn opt_f64(value: &serde_json::Value, key: &str) -> Option<f64> {
+    value[key].as_f64()
 }

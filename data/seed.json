@@ -694,6 +694,143 @@
         "es": "S-23",
         "fr": "S-23"
       }
+    },
+    {
+      "id": 44,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Insulin",
+      "slug": "insulin",
+      "aliases": ["Insulin"],
+      "locales": {
+        "en": "Insulin",
+        "pt": "Insulina",
+        "es": "Insulina",
+        "fr": "Insuline"
+      },
+      "display_unit": "IU",
+      "display_unit_ratio": 28.8
+    },
+    {
+      "id": 45,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Melanotan II",
+      "slug": "melanotan-ii",
+      "aliases": ["Melanotan II", "Melanotan 2", "MT-II", "MT2"],
+      "locales": {
+        "en": "Melanotan II",
+        "pt": "Melanotana II",
+        "es": "Melanotán II",
+        "fr": "Mélanotan II"
+      }
+    },
+    {
+      "id": 46,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Bremelanotide (PT-141)",
+      "slug": "bremelanotide-pt-141",
+      "aliases": ["Bremelanotide", "PT-141", "Vyleesi"],
+      "locales": {
+        "en": "Bremelanotide (PT-141)",
+        "pt": "Bremelanotida (PT-141)",
+        "es": "Bremelanotida (PT-141)",
+        "fr": "Brémélanotide (PT-141)"
+      }
+    },
+    {
+      "id": 47,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "BPC-157",
+      "slug": "bpc-157",
+      "aliases": ["BPC-157", "BPC157", "Body Protection Compound 157"],
+      "locales": {
+        "en": "BPC-157",
+        "pt": "BPC-157",
+        "es": "BPC-157",
+        "fr": "BPC-157"
+      }
+    },
+    {
+      "id": 48,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "TB-500",
+      "slug": "tb-500",
+      "aliases": ["TB-500", "TB500", "Thymosin Beta-4 Fragment"],
+      "locales": {
+        "en": "TB-500",
+        "pt": "TB-500",
+        "es": "TB-500",
+        "fr": "TB-500"
+      }
+    },
+    {
+      "id": 49,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "IGF-1",
+      "slug": "igf-1",
+      "aliases": ["IGF-1", "IGF1", "Somatomedin C", "Mecasermin"],
+      "locales": {
+        "en": "IGF-1",
+        "pt": "IGF-1",
+        "es": "IGF-1",
+        "fr": "IGF-1"
+      }
+    },
+    {
+      "id": 50,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "GHK-Cu",
+      "slug": "ghk-cu",
+      "aliases": ["GHK-Cu", "Copper Peptide", "Copper Tripeptide-1", "GHK-Copper"],
+      "locales": {
+        "en": "GHK-Cu",
+        "pt": "GHK-Cu",
+        "es": "GHK-Cu",
+        "fr": "GHK-Cu"
+      }
+    },
+    {
+      "id": 51,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "Ipamorelin",
+      "slug": "ipamorelin",
+      "aliases": ["Ipamorelin", "IPA", "NNC 26-0161"],
+      "locales": {
+        "en": "Ipamorelin",
+        "pt": "Ipamorelina",
+        "es": "Ipamorelina",
+        "fr": "Ipamoréline"
+      }
+    },
+    {
+      "id": 52,
+      "category_id": 2,
+      "category_name": "Peptides",
+      "category_slug": "peptides",
+      "name": "MOTS-c",
+      "slug": "mots-c",
+      "aliases": ["MOTS-c", "MOTS c", "Mitochondrial ORF of the 12S rRNA type-c"],
+      "locales": {
+        "en": "MOTS-c",
+        "pt": "MOTS-c",
+        "es": "MOTS-c",
+        "fr": "MOTS-c"
+      }
     }
   ],
   "models": [
@@ -1360,6 +1497,97 @@
       "title": "Reference (sciencedirect.com)",
       "notes": "No good sources",
       "source_type": "peer_reviewed_journal"
+    },
+    {
+      "id": 93,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3258012",
+      "title": "PubMed Central PMC3258012",
+      "notes": "Estimated subcutaneous half-life ~1.5 h; Cmax 51 mU/mL and Tmax 50-120 min from pooled insulin PK data.",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 94,
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK278938",
+      "title": "Reference (ncbi.nlm.nih.gov)",
+      "notes": "Half-life ~4.4 h.",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 95,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8637402/",
+      "title": "PubMed ID 8637402",
+      "notes": "Estimated half-life ~1 h; no human PK study has been published.",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 96,
+      "url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=f1d0c1b5-2f39-4bad-a6a4-0066e3ad5dcf&type=display",
+      "title": "Reference (dailymed.nlm.nih.gov)",
+      "notes": "FDA label values after a 1.75 mg subcutaneous dose.",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 97,
+      "url": "https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2022.1026182/full",
+      "title": "Reference (frontiersin.org)",
+      "notes": "Estimated from animal IV data (15.2 min in rats); no human half-life established.",
+      "source_type": "scientific_study"
+    },
+    {
+      "id": 98,
+      "url": "https://www.fda.gov/media/193349/download",
+      "title": "Reference (fda.gov)",
+      "notes": "Estimated ~2 h; no published half-life. Equine subcutaneous data peaked at 1-2 h and was unquantifiable by 6-10 h.",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 99,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8219484/",
+      "title": "PubMed ID 8219484",
+      "notes": "Mean terminal half-life 5.8 h after 0.12 mg/kg subcutaneous; Tmax ~7 h and subcutaneous bioavailability ~100% in healthy volunteers.",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 100,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7913862",
+      "title": "PubMed Central PMC7913862",
+      "notes": "Mean terminal half-life 5.8 h after 0.12 mg/kg subcutaneous; Tmax ~7 h and subcutaneous bioavailability ~100% in healthy volunteers.",
+      "source_type": "pubmed_central"
+    },
+    {
+      "id": 101,
+      "url": "https://en.wikipedia.org/wiki/IGF-1_LR3",
+      "title": "Wikipedia: IGF-1 LR3",
+      "notes": "Estimated half-life ~20 h; no human PK study. Animal data show faster clearance than native IGF-1.",
+      "source_type": "encyclopedia"
+    },
+    {
+      "id": 102,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9187381/",
+      "title": "PubMed ID 9187381",
+      "notes": "Estimated half-life ~0.75 h; no human PK study. Free GHK is rapidly cleaved by peptidases.",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 103,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10496658/",
+      "title": "PubMed ID 10496658",
+      "notes": "Terminal half-life ~2 h after IV infusion in healthy men; no published subcutaneous PK.",
+      "source_type": "pubmed"
+    },
+    {
+      "id": 104,
+      "url": "https://www.fda.gov/media/193347/download",
+      "title": "Reference (fda.gov)",
+      "notes": "Estimated half-life ~0.75 h; no in-vivo human PK. MOTS-c degrades rapidly in human blood.",
+      "source_type": "regulatory_prescribing_info"
+    },
+    {
+      "id": 105,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/2005410",
+      "title": "PubMed ID 2005410",
+      "notes": "Estimated from rat data (serum half-life ~20.5 min); no human PK study. DES is cleared faster than native IGF-1 because it binds IGFBPs poorly.",
+      "source_type": "pubmed"
     }
   ],
   "formulations": [
@@ -2562,6 +2790,349 @@
       "data_quality": "estimated",
       "notes": "No good sources",
       "source_ids": [91, 92]
+    },
+    {
+      "id": 66,
+      "compound_id": 44,
+      "name": "Regular (Human)",
+      "locales": {
+        "en": "Regular (Human)",
+        "pt": "Regular (Humana)",
+        "es": "Regular (Humana)",
+        "fr": "Régulière (Humaine)"
+      },
+      "half_life": 0.0625,
+      "cmax": 51.0,
+      "tmax": 0.05555555556,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated subcutaneous half-life ~1.5 h; Cmax 51 mU/mL and Tmax 50-120 min from pooled insulin PK data.",
+      "source_ids": [93]
+    },
+    {
+      "id": 67,
+      "compound_id": 44,
+      "name": "Lispro (Humalog)",
+      "locales": {
+        "en": "Lispro (Humalog)",
+        "pt": "Lispro (Humalog)",
+        "es": "Lispro (Humalog)",
+        "fr": "Lispro (Humalog)"
+      },
+      "half_life": 0.04166666667,
+      "cmax": 116.0,
+      "tmax": 0.04166666667,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Cmax 116 mU/mL, Tmax 30-90 min.",
+      "source_ids": [93]
+    },
+    {
+      "id": 68,
+      "compound_id": 44,
+      "name": "Aspart (NovoLog)",
+      "locales": {
+        "en": "Aspart (NovoLog)",
+        "pt": "Aspart (NovoLog)",
+        "es": "Asparta (NovoLog)",
+        "fr": "Aspart (NovoLog)"
+      },
+      "half_life": 0.05,
+      "cmax": 82.1,
+      "tmax": 0.03125,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Cmax 82.1 mU/mL, Tmax 40-50 min.",
+      "source_ids": [93]
+    },
+    {
+      "id": 69,
+      "compound_id": 44,
+      "name": "Glulisine (Apidra)",
+      "locales": {
+        "en": "Glulisine (Apidra)",
+        "pt": "Glulisina (Apidra)",
+        "es": "Glulisina (Apidra)",
+        "fr": "Glulisine (Apidra)"
+      },
+      "half_life": 0.04166666667,
+      "cmax": 82.0,
+      "tmax": 0.04166666667,
+      "bioavailability": null,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Cmax 82 mU/mL, Tmax 30-90 min.",
+      "source_ids": [93]
+    },
+    {
+      "id": 70,
+      "compound_id": 44,
+      "name": "NPH (Isophane)",
+      "locales": {
+        "en": "NPH (Isophane)",
+        "pt": "NPH (Isofana)",
+        "es": "NPH (Isofana)",
+        "fr": "NPH (Isophane)"
+      },
+      "half_life": 0.1833333333,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Half-life ~4.4 h.",
+      "source_ids": [94]
+    },
+    {
+      "id": 71,
+      "compound_id": 44,
+      "name": "Glargine (Lantus)",
+      "locales": {
+        "en": "Glargine (Lantus)",
+        "pt": "Glargina (Lantus)",
+        "es": "Glargina (Lantus)",
+        "fr": "Glargine (Lantus)"
+      },
+      "half_life": 0.5,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Half-life ~12 h for U-100 glargine.",
+      "source_ids": [94]
+    },
+    {
+      "id": 72,
+      "compound_id": 44,
+      "name": "Detemir (Levemir)",
+      "locales": {
+        "en": "Detemir (Levemir)",
+        "pt": "Detemir (Levemir)",
+        "es": "Detemir (Levemir)",
+        "fr": "Détémir (Levemir)"
+      },
+      "half_life": 0.25,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated half-life ~6 h; duration 14-24 h.",
+      "source_ids": [94]
+    },
+    {
+      "id": 73,
+      "compound_id": 44,
+      "name": "Degludec (Tresiba)",
+      "locales": {
+        "en": "Degludec (Tresiba)",
+        "pt": "Degludeca (Tresiba)",
+        "es": "Degludeca (Tresiba)",
+        "fr": "Dégludec (Tresiba)"
+      },
+      "half_life": 1.041666667,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Half-life ~25 h.",
+      "source_ids": [94]
+    },
+    {
+      "id": 74,
+      "compound_id": 45,
+      "name": null,
+      "locales": null,
+      "half_life": 0.04166666667,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated half-life ~1 h; no human PK study has been published.",
+      "source_ids": [95]
+    },
+    {
+      "id": 75,
+      "compound_id": 46,
+      "name": null,
+      "locales": null,
+      "half_life": 0.1125,
+      "cmax": 72.8,
+      "tmax": 0.04166666667,
+      "bioavailability": 1.0,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "FDA label values after a 1.75 mg subcutaneous dose.",
+      "source_ids": [96]
+    },
+    {
+      "id": 76,
+      "compound_id": 47,
+      "name": null,
+      "locales": null,
+      "half_life": 0.01055555556,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated from animal IV data (15.2 min in rats); no human half-life established.",
+      "source_ids": [97]
+    },
+    {
+      "id": 77,
+      "compound_id": 48,
+      "name": null,
+      "locales": null,
+      "half_life": 0.08333333333,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated ~2 h; no published half-life. Equine subcutaneous data peaked at 1-2 h and was unquantifiable by 6-10 h.",
+      "source_ids": [98]
+    },
+    {
+      "id": 78,
+      "compound_id": 49,
+      "name": "IGF-1 (Mecasermin)",
+      "locales": {
+        "en": "IGF-1 (Mecasermin)",
+        "pt": "IGF-1 (Mecasermina)",
+        "es": "IGF-1 (Mecasermina)",
+        "fr": "IGF-1 (Mécasermine)"
+      },
+      "half_life": 0.2416666667,
+      "cmax": null,
+      "tmax": 0.2916666667,
+      "bioavailability": 1.0,
+      "model_name": "Advanced",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Mean terminal half-life 5.8 h after 0.12 mg/kg subcutaneous; Tmax ~7 h and subcutaneous bioavailability ~100% in healthy volunteers.",
+      "source_ids": [99, 100]
+    },
+    {
+      "id": 79,
+      "compound_id": 49,
+      "name": "IGF-1 LR3",
+      "locales": {
+        "en": "IGF-1 LR3",
+        "pt": "IGF-1 LR3",
+        "es": "IGF-1 LR3",
+        "fr": "IGF-1 LR3"
+      },
+      "half_life": 0.8333333333,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated half-life ~20 h; no human PK study. Animal data show faster clearance than native IGF-1.",
+      "source_ids": [101]
+    },
+    {
+      "id": 80,
+      "compound_id": 50,
+      "name": null,
+      "locales": null,
+      "half_life": 0.03125,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated half-life ~0.75 h; no human PK study. Free GHK is rapidly cleaved by peptidases.",
+      "source_ids": [102]
+    },
+    {
+      "id": 81,
+      "compound_id": 51,
+      "name": null,
+      "locales": null,
+      "half_life": 0.0833333333,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "unverified",
+      "notes": "Terminal half-life ~2 h after IV infusion in healthy men; no published subcutaneous PK.",
+      "source_ids": [103]
+    },
+    {
+      "id": 82,
+      "compound_id": 52,
+      "name": null,
+      "locales": null,
+      "half_life": 0.03125,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated half-life ~0.75 h; no in-vivo human PK. MOTS-c degrades rapidly in human blood.",
+      "source_ids": [104]
+    },
+    {
+      "id": 83,
+      "compound_id": 49,
+      "name": "IGF-1 DES",
+      "locales": {
+        "en": "IGF-1 DES",
+        "pt": "IGF-1 DES",
+        "es": "IGF-1 DES",
+        "fr": "IGF-1 DES"
+      },
+      "half_life": 0.01423611111,
+      "cmax": null,
+      "tmax": null,
+      "bioavailability": null,
+      "model_name": "Basic",
+      "model_version": null,
+      "multiplier_used": "No",
+      "data_quality": "estimated",
+      "notes": "Estimated from rat data (serum half-life ~20.5 min); no human PK study. DES is cleared faster than native IGF-1 because it binds IGFBPs poorly.",
+      "source_ids": [105]
     }
   ]
 }

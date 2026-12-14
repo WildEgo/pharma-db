@@ -57,7 +57,7 @@ pub async fn list(
                     [form_id.into(), match_expr.clone().into()],
                 ))
                 .await?
-                .unwrap();
+                .ok_or_else(|| DbErr::RecordNotFound("source count".into()))?;
             let count: i64 = count_row.try_get("", "count")?;
 
             let sql = r#"
@@ -103,7 +103,7 @@ pub async fn list(
                     [match_expr.clone().into()],
                 ))
                 .await?
-                .unwrap();
+                .ok_or_else(|| DbErr::RecordNotFound("source count".into()))?;
             let count: i64 = count_row.try_get("", "count")?;
 
             let sql = r#"
@@ -143,7 +143,7 @@ pub async fn list(
                     [form_id.into()],
                 ))
                 .await?
-                .unwrap();
+                .ok_or_else(|| DbErr::RecordNotFound("source count".into()))?;
             let count: i64 = count_row.try_get("", "count")?;
 
             let sql = r#"
@@ -177,7 +177,7 @@ pub async fn list(
                     sql_count.to_owned(),
                 ))
                 .await?
-                .unwrap();
+                .ok_or_else(|| DbErr::RecordNotFound("source count".into()))?;
             let count: i64 = count_row.try_get("", "count")?;
 
             let sql = r#"

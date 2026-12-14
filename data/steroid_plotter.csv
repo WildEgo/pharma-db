@@ -117,3 +117,40 @@ No good source for half life."
 S-23,---,Sarms,0.1666666667,---,---,1,Basic,"Yes, to more closely match levels of other SARMs","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2630904/
 https://www.sciencedirect.com/science/article/abs/pii/S0378111923002317
 No good sources"
+Insulin,Regular (Human),Peptides,0.0625,51,0.05555555556,---,Advanced,No,"Estimated subcutaneous half-life ~1.5 h; Cmax 51 mU/mL and Tmax 50-120 min from pooled insulin PK data.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3258012"
+Insulin,Lispro (Humalog),Peptides,0.04166666667,116,0.04166666667,---,Advanced,No,"Cmax 116 mU/mL, Tmax 30-90 min.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3258012"
+Insulin,Aspart (NovoLog),Peptides,0.05,82.1,0.03125,---,Advanced,No,"Cmax 82.1 mU/mL, Tmax 40-50 min.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3258012"
+Insulin,Glulisine (Apidra),Peptides,0.04166666667,82,0.04166666667,---,Advanced,No,"Cmax 82 mU/mL, Tmax 30-90 min.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3258012"
+Insulin,NPH (Isophane),Peptides,0.1833333333,---,---,---,Basic,No,"Half-life ~4.4 h.
+https://www.ncbi.nlm.nih.gov/books/NBK278938"
+Insulin,Glargine (Lantus),Peptides,0.5,---,---,---,Basic,No,"Half-life ~12 h for U-100 glargine.
+https://www.ncbi.nlm.nih.gov/books/NBK278938"
+Insulin,Detemir (Levemir),Peptides,0.25,---,---,---,Basic,No,"Estimated half-life ~6 h; duration 14-24 h.
+https://www.ncbi.nlm.nih.gov/books/NBK278938"
+Insulin,Degludec (Tresiba),Peptides,1.041666667,---,---,---,Basic,No,"Half-life ~25 h.
+https://www.ncbi.nlm.nih.gov/books/NBK278938"
+Melanotan II,---,Peptides,0.04166666667,---,---,---,Basic,No,"Estimated half-life ~1 h; no human PK study has been published.
+https://pubmed.ncbi.nlm.nih.gov/8637402/"
+Bremelanotide (PT-141),---,Peptides,0.1125,72.8,0.04166666667,1,Advanced,No,"FDA label values after a 1.75 mg subcutaneous dose.
+https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=f1d0c1b5-2f39-4bad-a6a4-0066e3ad5dcf&type=display"
+BPC-157,---,Peptides,0.01055555556,---,---,---,Basic,No,"Estimated from animal IV data (15.2 min in rats); no human half-life established.
+https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2022.1026182/full"
+TB-500,---,Peptides,0.08333333333,---,---,---,Basic,No,"Estimated ~2 h; no published half-life. Equine subcutaneous data peaked at 1-2 h and was unquantifiable by 6-10 h.
+https://www.fda.gov/media/193349/download"
+IGF-1,IGF-1 (Mecasermin),Peptides,0.2416666667,---,0.2916666667,1,Advanced,No,"Mean terminal half-life 5.8 h after 0.12 mg/kg subcutaneous; Tmax ~7 h and subcutaneous bioavailability ~100% in healthy volunteers.
+https://pubmed.ncbi.nlm.nih.gov/8219484/
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7913862"
+IGF-1,IGF-1 LR3,Peptides,0.8333333333,---,---,---,Basic,No,"Estimated half-life ~20 h; no human PK study. Animal data show faster clearance than native IGF-1.
+https://en.wikipedia.org/wiki/IGF-1_LR3"
+GHK-Cu,---,Peptides,0.03125,---,---,---,Basic,No,"Estimated half-life ~0.75 h; no human PK study. Free GHK is rapidly cleaved by peptidases.
+https://pubmed.ncbi.nlm.nih.gov/9187381/"
+Ipamorelin,---,Peptides,0.0833333333,---,---,---,Basic,No,"Terminal half-life ~2 h after IV infusion in healthy men; no published subcutaneous PK.
+https://pubmed.ncbi.nlm.nih.gov/10496658/"
+MOTS-c,---,Peptides,0.03125,---,---,---,Basic,No,"Estimated half-life ~0.75 h; no in-vivo human PK. MOTS-c degrades rapidly in human blood.
+https://www.fda.gov/media/193347/download"
+IGF-1,IGF-1 DES,Peptides,0.01423611111,---,---,---,Basic,No,"Estimated from rat data (serum half-life ~20.5 min); no human PK study. DES is cleared faster than native IGF-1 because it binds IGFBPs poorly.
+https://pubmed.ncbi.nlm.nih.gov/2005410"

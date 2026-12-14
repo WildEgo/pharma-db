@@ -83,7 +83,8 @@ pub async fn get_by_id(
             f.bioavailability,
             f.model_name,
             f.model_version,
-            f.data_quality
+            f.data_quality,
+            COUNT(*) OVER () AS total
         FROM formulations f
         JOIN compounds c ON c.id = f.compound_id
         JOIN categories cat ON cat.id = c.category_id
@@ -238,29 +239,36 @@ pub async fn list(
         "".to_string()
     };
 
-    let mut filters = Vec::new();
+    // Filters are bound, never spliced into the SQL. The page query already
+    // uses ?1..?3 for locale/limit/offset, so filters start at ?4.
+    let mut filters: Vec<String> = Vec::new();
+    let mut filter_values: Vec<Value> = Vec::new();
+    let mut bind = |clause: &str, value: Value| {
+        filter_values.push(value);
+        let placeholder = format!("?{}", filter_values.len() + 3);
+        filters.push(clause.replace("{}", &placeholder));
+    };
+
     if let Some(c_id) = params.compound_id {
-        filters.push(format!("f.compound_id = {c_id}"));
+        bind("f.compound_id = {}", c_id.into());
     }
     if let Some(ref cat) = params.category {
-        let cat_esc = cat.replace('\'', "''");
-        filters.push(format!("(cat.slug = '{cat_esc}' OR cat.id = '{cat_esc}')"));
+        bind("(cat.slug = {} OR cat.id = {})", cat.as_str().into());
     }
     if let Some(ref m) = params.model {
-        let m_esc = m.replace('\'', "''");
-        filters.push(format!("f.model_name LIKE '%{m_esc}%'"));
+        bind("f.model_name LIKE {}", format!("%{}%", m.trim()).into());
     }
     if let Some(hl_min) = params.half_life_gte {
-        filters.push(format!("f.half_life_days >= {hl_min}"));
+        bind("f.half_life_days >= {}", hl_min.into());
     }
     if let Some(hl_max) = params.half_life_lte {
-        filters.push(format!("f.half_life_days <= {hl_max}"));
+        bind("f.half_life_days <= {}", hl_max.into());
     }
     if let Some(bio_min) = params.bioavailability_gte {
-        filters.push(format!("f.bioavailability >= {bio_min}"));
+        bind("f.bioavailability >= {}", bio_min.into());
     }
     if let Some(bio_max) = params.bioavailability_lte {
-        filters.push(format!("f.bioavailability <= {bio_max}"));
+        bind("f.bioavailability <= {}", bio_max.into());
     }
 
     let where_clause = if filters.is_empty() {
@@ -277,12 +285,6 @@ pub async fn list(
          {match_join}
          WHERE 1=1 {where_clause}"
     );
-
-    let count_row = db
-        .query_one_raw(Statement::from_string(DatabaseBackend::Sqlite, count_sql))
-        .await?
-        .unwrap();
-    let total: i64 = count_row.try_get("", "total")?;
 
     let select_sql = format!(
         "SELECT
@@ -334,19 +336,39 @@ pub async fn list(
         LIMIT ?2 OFFSET ?3"
     );
 
+    let mut select_values: Vec<Value> = vec![locale.into(), limit.into(), offset.into()];
+    select_values.extend(filter_values.iter().cloned());
+
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             select_sql,
-            [locale.into(), limit.into(), offset.into()],
+            select_values,
         ))
         .await?;
 
     let include_sources = params.include_sources.unwrap_or(false);
     let mut formulations = Vec::with_capacity(rows.len());
+    let mut total = None;
     for row in rows {
+        total = total.or_else(|| row.try_get("", "total").ok());
         formulations.push(FormulationRow::from_query_result(&row, "")?);
     }
+
+    // `COUNT(*) OVER ()` carries the total on every returned row; the count
+    // query only runs when the requested page is past the end.
+    let total = match total {
+        Some(total) => total,
+        None => db
+            .query_one_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                count_sql,
+                filter_values,
+            ))
+            .await?
+            .ok_or_else(|| DbErr::RecordNotFound("formulation count".into()))?
+            .try_get("", "total")?,
+    };
 
     let mut sources = if include_sources {
         let ids = formulations.iter().map(|f| f.id).collect::<Vec<_>>();
@@ -482,7 +504,6 @@ pub async fn create(
     for (name_locale, name) in &names {
         upsert_locale(&tx, id, name_locale, name).await?;
     }
-    rebuild_fts(&tx).await?;
     tx.commit().await?;
 
     get_by_id(db, locale, id, false)
@@ -588,7 +609,6 @@ pub async fn update(
         upsert_locale(&tx, id, name_locale, name).await?;
     }
 
-    rebuild_fts(&tx).await?;
     tx.commit().await?;
 
     get_by_id(db, locale, id, false)
@@ -612,7 +632,6 @@ pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationErro
         )));
     }
 
-    rebuild_fts(&tx).await?;
     tx.commit().await?;
 
     Ok(())
@@ -694,6 +713,11 @@ fn push_set<T: Into<Value>>(
     }
 }
 
+/// Whether a formulation exists, without loading it or its sources.
+pub async fn exists(db: &DatabaseConnection, id: i64) -> Result<bool, DbErr> {
+    formulation_exists(db, id).await
+}
+
 async fn formulation_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<bool, DbErr> {
     let row = conn
         .query_one_raw(Statement::from_sql_and_values(
@@ -727,15 +751,6 @@ async fn upsert_locale<C: ConnectionTrait>(
         "INSERT INTO formulation_locales (formulation_id, locale, name) VALUES (?1, ?2, ?3)
          ON CONFLICT(formulation_id, locale) DO UPDATE SET name = excluded.name",
         [formulation_id.into(), locale.into(), name.into()],
-    ))
-    .await?;
-    Ok(())
-}
-
-async fn rebuild_fts<C: ConnectionTrait>(conn: &C) -> Result<(), DbErr> {
-    conn.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO formulation_locales_fts(formulation_locales_fts) VALUES('rebuild')",
     ))
     .await?;
     Ok(())

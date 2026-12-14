@@ -476,6 +476,98 @@ compound_data = {
             "es": "S-23",
             "fr": "S-23"
         }
+    },
+    "Insulin": {
+        "slug": "insulin",
+        "display_unit": "IU",
+        "display_unit_ratio": 28.8,
+        "aliases": ["Insulin"],
+        "locales": {
+            "en": "Insulin",
+            "pt": "Insulina",
+            "es": "Insulina",
+            "fr": "Insuline"
+        }
+    },
+    "Melanotan II": {
+        "slug": "melanotan-ii",
+        "aliases": ["Melanotan II", "Melanotan 2", "MT-II", "MT2"],
+        "locales": {
+            "en": "Melanotan II",
+            "pt": "Melanotana II",
+            "es": "Melanotán II",
+            "fr": "Mélanotan II"
+        }
+    },
+    "Bremelanotide (PT-141)": {
+        "slug": "bremelanotide-pt-141",
+        "aliases": ["Bremelanotide", "PT-141", "Vyleesi"],
+        "locales": {
+            "en": "Bremelanotide (PT-141)",
+            "pt": "Bremelanotida (PT-141)",
+            "es": "Bremelanotida (PT-141)",
+            "fr": "Brémélanotide (PT-141)"
+        }
+    },
+    "BPC-157": {
+        "slug": "bpc-157",
+        "aliases": ["BPC-157", "BPC157", "Body Protection Compound 157"],
+        "locales": {
+            "en": "BPC-157",
+            "pt": "BPC-157",
+            "es": "BPC-157",
+            "fr": "BPC-157"
+        }
+    },
+    "TB-500": {
+        "slug": "tb-500",
+        "aliases": ["TB-500", "TB500", "Thymosin Beta-4 Fragment"],
+        "locales": {
+            "en": "TB-500",
+            "pt": "TB-500",
+            "es": "TB-500",
+            "fr": "TB-500"
+        }
+    },
+    "IGF-1": {
+        "slug": "igf-1",
+        "aliases": ["IGF-1", "IGF1", "Somatomedin C", "Mecasermin"],
+        "locales": {
+            "en": "IGF-1",
+            "pt": "IGF-1",
+            "es": "IGF-1",
+            "fr": "IGF-1"
+        }
+    },
+    "GHK-Cu": {
+        "slug": "ghk-cu",
+        "aliases": ["GHK-Cu", "Copper Peptide", "Copper Tripeptide-1", "GHK-Copper"],
+        "locales": {
+            "en": "GHK-Cu",
+            "pt": "GHK-Cu",
+            "es": "GHK-Cu",
+            "fr": "GHK-Cu"
+        }
+    },
+    "Ipamorelin": {
+        "slug": "ipamorelin",
+        "aliases": ["Ipamorelin", "IPA", "NNC 26-0161"],
+        "locales": {
+            "en": "Ipamorelin",
+            "pt": "Ipamorelina",
+            "es": "Ipamorelina",
+            "fr": "Ipamoréline"
+        }
+    },
+    "MOTS-c": {
+        "slug": "mots-c",
+        "aliases": ["MOTS-c", "MOTS c", "Mitochondrial ORF of the 12S rRNA type-c"],
+        "locales": {
+            "en": "MOTS-c",
+            "pt": "MOTS-c",
+            "es": "MOTS-c",
+            "fr": "MOTS-c"
+        }
     }
 }
 
@@ -501,7 +593,18 @@ type_translations = {
     "Hexahydrobenzylcarbonate": {"en": "Hexahydrobenzylcarbonate", "pt": "Hexahidrobenzilcarbonato", "es": "Hexahidrobenzilcarbonato", "fr": "Hexahydrobenzylcarbonate"},
     "Injectable": {"en": "Injectable", "pt": "Injetável", "es": "Inyectable", "fr": "Injectable"},
     "Injections (Ozempic/Wegovy)": {"en": "Injections (Ozempic/Wegovy)", "pt": "Injeções (Ozempic/Wegovy)", "es": "Inyecciones (Ozempic/Wegovy)", "fr": "Injections (Ozempic/Wegovy)"},
-    "Oral (Rybelsus)": {"en": "Oral (Rybelsus)", "pt": "Oral (Rybelsus)", "es": "Oral (Rybelsus)", "fr": "Oral (Rybelsus)"}
+    "Oral (Rybelsus)": {"en": "Oral (Rybelsus)", "pt": "Oral (Rybelsus)", "es": "Oral (Rybelsus)", "fr": "Oral (Rybelsus)"},
+    "Regular (Human)": {"en": "Regular (Human)", "pt": "Regular (Humana)", "es": "Regular (Humana)", "fr": "Régulière (Humaine)"},
+    "Lispro (Humalog)": {"en": "Lispro (Humalog)", "pt": "Lispro (Humalog)", "es": "Lispro (Humalog)", "fr": "Lispro (Humalog)"},
+    "Aspart (NovoLog)": {"en": "Aspart (NovoLog)", "pt": "Aspart (NovoLog)", "es": "Asparta (NovoLog)", "fr": "Aspart (NovoLog)"},
+    "Glulisine (Apidra)": {"en": "Glulisine (Apidra)", "pt": "Glulisina (Apidra)", "es": "Glulisina (Apidra)", "fr": "Glulisine (Apidra)"},
+    "NPH (Isophane)": {"en": "NPH (Isophane)", "pt": "NPH (Isofana)", "es": "NPH (Isofana)", "fr": "NPH (Isophane)"},
+    "Glargine (Lantus)": {"en": "Glargine (Lantus)", "pt": "Glargina (Lantus)", "es": "Glargina (Lantus)", "fr": "Glargine (Lantus)"},
+    "Detemir (Levemir)": {"en": "Detemir (Levemir)", "pt": "Detemir (Levemir)", "es": "Detemir (Levemir)", "fr": "Détémir (Levemir)"},
+    "Degludec (Tresiba)": {"en": "Degludec (Tresiba)", "pt": "Degludeca (Tresiba)", "es": "Degludeca (Tresiba)", "fr": "Dégludec (Tresiba)"},
+    "IGF-1 (Mecasermin)": {"en": "IGF-1 (Mecasermin)", "pt": "IGF-1 (Mecasermina)", "es": "IGF-1 (Mecasermina)", "fr": "IGF-1 (Mécasermine)"},
+    "IGF-1 LR3": {"en": "IGF-1 LR3", "pt": "IGF-1 LR3", "es": "IGF-1 LR3", "fr": "IGF-1 LR3"},
+    "IGF-1 DES": {"en": "IGF-1 DES", "pt": "IGF-1 DES", "es": "IGF-1 DES", "fr": "IGF-1 DES"}
 }
 
 models_list = [

@@ -20,6 +20,9 @@ jobs:
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
 
+      - name: Cargo fmt
+        run: cargo fmt --all --check
+
       - name: Cargo check
         run: cargo check --locked
 

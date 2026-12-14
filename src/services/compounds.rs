@@ -1,6 +1,6 @@
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, FromQueryResult, Statement,
-    TransactionTrait,
+    TransactionTrait, Value,
 };
 
 use crate::{
@@ -85,13 +85,14 @@ pub async fn list(
         ("".to_string(), "")
     };
 
-    let cat_filter = if let Some(ref cat) = params.category {
-        let cat_esc = cat.replace('\'', "''");
-        format!(
-            "AND (cat.slug = '{cat_esc}' OR LOWER(cat.slug) = LOWER('{cat_esc}') OR cat.id = '{cat_esc}')"
-        )
-    } else {
-        "".to_string()
+    // The category filter is bound, never spliced: the count query numbers it
+    // from ?1, the page query after its locale/limit/offset (?4).
+    let (count_cat_filter, select_cat_filter) = match params.category.as_deref() {
+        Some(_) => (
+            "AND (cat.slug = ?1 OR LOWER(cat.slug) = LOWER(?1) OR cat.id = ?1)",
+            "AND (cat.slug = ?4 OR LOWER(cat.slug) = LOWER(?4) OR cat.id = ?4)",
+        ),
+        None => ("", ""),
     };
 
     let count_sql = format!(
@@ -99,14 +100,8 @@ pub async fn list(
          FROM compounds c
          JOIN categories cat ON cat.id = c.category_id
          {match_join}
-         WHERE 1=1 {match_where} {cat_filter}"
+         WHERE 1=1 {match_where} {count_cat_filter}"
     );
-
-    let count_row = db
-        .query_one_raw(Statement::from_string(DatabaseBackend::Sqlite, count_sql))
-        .await?
-        .unwrap();
-    let total: i64 = count_row.try_get("", "total")?;
 
     let select_sql = format!(
         "SELECT
@@ -134,45 +129,81 @@ pub async fn list(
             ) AS category,
             (SELECT COUNT(*) FROM formulations f WHERE f.compound_id = c.id) AS formulations_count,
             c.display_unit,
-            c.display_unit_ratio
+            c.display_unit_ratio,
+            COUNT(*) OVER () AS total
         FROM compounds c
         JOIN categories cat ON cat.id = c.category_id
         {match_join}
-        WHERE 1=1 {match_where} {cat_filter}
+        WHERE 1=1 {match_where} {select_cat_filter}
         ORDER BY {order_sql}
         LIMIT ?2 OFFSET ?3"
     );
+
+    let mut select_values: Vec<Value> = vec![locale.into(), limit.into(), offset.into()];
+    if let Some(cat) = params.category.as_deref() {
+        select_values.push(cat.into());
+    }
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             select_sql,
-            [locale.into(), limit.into(), offset.into()],
+            select_values,
         ))
         .await?;
 
     let mut compound_ids = Vec::new();
     let mut compounds = Vec::new();
+    let mut total = None;
     for r in rows {
+        total = total.or_else(|| r.try_get("", "total").ok());
         let row = CompoundRow::from_query_result(&r, "")?;
         compound_ids.push(row.id);
         compounds.push(row);
     }
 
+    // `COUNT(*) OVER ()` carries the total on every returned row; the count
+    // query only runs when the requested page is past the end.
+    let total = match total {
+        Some(total) => total,
+        None => {
+            let count_values: Vec<Value> = params
+                .category
+                .iter()
+                .map(|cat| cat.as_str().into())
+                .collect();
+            db.query_one_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                count_sql,
+                count_values,
+            ))
+            .await?
+            .ok_or_else(|| DbErr::RecordNotFound("compound count".into()))?
+            .try_get("", "total")?
+        }
+    };
+
     // Fetch aliases in bulk
     let mut aliases_map: std::collections::HashMap<i64, Vec<String>> =
         std::collections::HashMap::new();
     if !compound_ids.is_empty() {
-        let ids_str = compound_ids
-            .iter()
-            .map(|id| id.to_string())
+        let placeholders = (1..=compound_ids.len())
+            .map(|index| format!("?{index}"))
             .collect::<Vec<_>>()
-            .join(",");
+            .join(", ");
         let aliases_sql = format!(
-            "SELECT compound_id, alias FROM compound_aliases WHERE compound_id IN ({ids_str}) ORDER BY id ASC"
+            "SELECT compound_id, alias FROM compound_aliases WHERE compound_id IN ({placeholders}) ORDER BY id ASC"
         );
+        let alias_values = compound_ids
+            .iter()
+            .map(|id| Value::from(*id))
+            .collect::<Vec<_>>();
         let a_rows = db
-            .query_all_raw(Statement::from_string(DatabaseBackend::Sqlite, aliases_sql))
+            .query_all_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Sqlite,
+                aliases_sql,
+                alias_values,
+            ))
             .await?;
         for ar in a_rows {
             let row = AliasRow::from_query_result(&ar, "")?;
@@ -259,11 +290,16 @@ pub async fn get_by_id(
     locale: &str,
     id_or_slug: &str,
 ) -> Result<Option<CompoundDetail>, DbErr> {
-    let is_numeric = id_or_slug.chars().all(|c| c.is_ascii_digit());
-    let where_clause = if is_numeric {
-        format!("c.id = {id_or_slug}")
-    } else {
-        format!("c.slug = '{}'", id_or_slug.replace('\'', "''"))
+    // A digits-only value addresses the id, everything else the slug; both are
+    // bound, and an overflowing numeric string simply falls back to the slug.
+    let numeric_id = id_or_slug
+        .chars()
+        .all(|c| c.is_ascii_digit())
+        .then(|| id_or_slug.parse::<i64>().ok())
+        .flatten();
+    let (where_clause, id_value) = match numeric_id {
+        Some(id) => ("c.id = ?2", Value::from(id)),
+        None => ("c.slug = ?2", Value::from(id_or_slug)),
     };
 
     let sql = format!(
@@ -303,7 +339,7 @@ pub async fn get_by_id(
         .query_one_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             sql,
-            [locale.into()],
+            [locale.into(), id_value],
         ))
         .await?;
 
@@ -314,21 +350,21 @@ pub async fn get_by_id(
     let c = CompoundRow::from_query_result(&row, "")?;
 
     // Fetch aliases
-    let aliases_sql = format!(
-        "SELECT alias FROM compound_aliases WHERE compound_id = {} ORDER BY id ASC",
-        c.id
-    );
+    let aliases_sql = "SELECT alias FROM compound_aliases WHERE compound_id = ?1 ORDER BY id ASC";
     let alias_rows = db
-        .query_all_raw(Statement::from_string(DatabaseBackend::Sqlite, aliases_sql))
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            aliases_sql,
+            [c.id.into()],
+        ))
         .await?;
-    let aliases: Vec<String> = alias_rows
+    let aliases = alias_rows
         .into_iter()
-        .map(|r| r.try_get("", "alias").unwrap())
-        .collect();
+        .map(|r| r.try_get::<String>("", "alias"))
+        .collect::<Result<Vec<_>, _>>()?;
 
     // Fetch formulations brief
-    let form_sql = format!(
-        "SELECT
+    let form_sql = "SELECT
             f.id,
             COALESCE(
                 (
@@ -347,16 +383,14 @@ pub async fn get_by_id(
             f.model_name,
             f.data_quality
         FROM formulations f
-        WHERE f.compound_id = {}
-        ORDER BY f.id ASC",
-        c.id
-    );
+        WHERE f.compound_id = ?2
+        ORDER BY f.id ASC";
 
     let form_rows = db
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             form_sql,
-            [locale.into()],
+            [locale.into(), c.id.into()],
         ))
         .await?;
 
@@ -439,7 +473,6 @@ pub async fn create(
         upsert_locale(&tx, id, name_locale, name).await?;
     }
     insert_aliases(&tx, id, &aliases).await?;
-    rebuild_fts(&tx, &["compound_locales_fts", "compound_aliases_fts"]).await?;
 
     tx.commit().await?;
 
@@ -545,7 +578,6 @@ pub async fn update(
         insert_aliases(&tx, id, aliases).await?;
     }
 
-    rebuild_fts(&tx, &["compound_locales_fts", "compound_aliases_fts"]).await?;
     tx.commit().await?;
 
     get_by_id(db, locale, &id.to_string())
@@ -571,19 +603,14 @@ pub async fn delete(db: &DatabaseConnection, id_or_slug: &str) -> Result<(), Mut
         return Err(MutationError::NotFound(format!("Compound {id} not found")));
     }
 
-    // Formulations cascade with the compound, so their locale index goes stale too.
-    rebuild_fts(
-        &tx,
-        &[
-            "compound_locales_fts",
-            "compound_aliases_fts",
-            "formulation_locales_fts",
-        ],
-    )
-    .await?;
     tx.commit().await?;
 
     Ok(())
+}
+
+/// Whether a compound exists, by id or slug, without loading its aggregates.
+pub async fn exists(db: &DatabaseConnection, id_or_slug: &str) -> Result<bool, DbErr> {
+    Ok(resolve_id(db, id_or_slug).await?.is_some())
 }
 
 async fn resolve_id(db: &DatabaseConnection, id_or_slug: &str) -> Result<Option<i64>, DbErr> {
@@ -659,19 +686,6 @@ async fn insert_aliases<C: ConnectionTrait>(
             DatabaseBackend::Sqlite,
             "INSERT INTO compound_aliases (compound_id, alias) VALUES (?1, ?2)",
             [compound_id.into(), alias.clone().into()],
-        ))
-        .await?;
-    }
-    Ok(())
-}
-
-/// External-content FTS5 tables must be rebuilt after their content table is
-/// rewritten, otherwise search keeps returning stale tokens.
-async fn rebuild_fts<C: ConnectionTrait>(conn: &C, tables: &[&str]) -> Result<(), DbErr> {
-    for table in tables {
-        conn.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            format!("INSERT INTO {table}({table}) VALUES('rebuild')"),
         ))
         .await?;
     }
