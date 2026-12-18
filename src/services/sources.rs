@@ -47,12 +47,13 @@ pub async fn list(
                 SELECT COUNT(*) as count
                 FROM sources s
                 JOIN formulation_sources fs ON fs.source_id = s.id
-                JOIN sources_fts fts ON fts.rowid = s.id
-                WHERE fs.formulation_id = ?1 AND sources_fts MATCH ?2
+                WHERE fs.formulation_id = $1
+                  AND to_tsvector('simple', immutable_unaccent(s.title || ' ' || COALESCE(s.notes, '')))
+                      @@ to_tsquery('simple', immutable_unaccent($2))
             "#;
             let count_row = db
                 .query_one_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql_count,
                     [form_id.into(), match_expr.clone().into()],
                 ))
@@ -64,14 +65,15 @@ pub async fn list(
                 SELECT s.id, s.url, s.title, s.notes, s.source_type
                 FROM sources s
                 JOIN formulation_sources fs ON fs.source_id = s.id
-                JOIN sources_fts fts ON fts.rowid = s.id
-                WHERE fs.formulation_id = ?1 AND sources_fts MATCH ?2
+                WHERE fs.formulation_id = $1
+                  AND to_tsvector('simple', immutable_unaccent(s.title || ' ' || COALESCE(s.notes, '')))
+                      @@ to_tsquery('simple', immutable_unaccent($2))
                 ORDER BY s.id ASC
-                LIMIT ?3 OFFSET ?4
+                LIMIT $3 OFFSET $4
             "#;
             let rows = db
                 .query_all_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql,
                     [
                         form_id.into(),
@@ -93,12 +95,12 @@ pub async fn list(
             let sql_count = r#"
                 SELECT COUNT(*) as count
                 FROM sources s
-                JOIN sources_fts fts ON fts.rowid = s.id
-                WHERE sources_fts MATCH ?1
+                WHERE to_tsvector('simple', immutable_unaccent(s.title || ' ' || COALESCE(s.notes, '')))
+                      @@ to_tsquery('simple', immutable_unaccent($1))
             "#;
             let count_row = db
                 .query_one_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql_count,
                     [match_expr.clone().into()],
                 ))
@@ -109,14 +111,14 @@ pub async fn list(
             let sql = r#"
                 SELECT s.id, s.url, s.title, s.notes, s.source_type
                 FROM sources s
-                JOIN sources_fts fts ON fts.rowid = s.id
-                WHERE sources_fts MATCH ?1
+                WHERE to_tsvector('simple', immutable_unaccent(s.title || ' ' || COALESCE(s.notes, '')))
+                      @@ to_tsquery('simple', immutable_unaccent($1))
                 ORDER BY s.id ASC
-                LIMIT ?2 OFFSET ?3
+                LIMIT $2 OFFSET $3
             "#;
             let rows = db
                 .query_all_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql,
                     [match_expr.into(), limit.into(), offset.into()],
                 ))
@@ -134,11 +136,11 @@ pub async fn list(
                 SELECT COUNT(*) as count
                 FROM sources s
                 JOIN formulation_sources fs ON fs.source_id = s.id
-                WHERE fs.formulation_id = ?1
+                WHERE fs.formulation_id = $1
             "#;
             let count_row = db
                 .query_one_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql_count,
                     [form_id.into()],
                 ))
@@ -150,13 +152,13 @@ pub async fn list(
                 SELECT s.id, s.url, s.title, s.notes, s.source_type
                 FROM sources s
                 JOIN formulation_sources fs ON fs.source_id = s.id
-                WHERE fs.formulation_id = ?1
+                WHERE fs.formulation_id = $1
                 ORDER BY s.id ASC
-                LIMIT ?2 OFFSET ?3
+                LIMIT $2 OFFSET $3
             "#;
             let rows = db
                 .query_all_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql,
                     [form_id.into(), limit.into(), offset.into()],
                 ))
@@ -173,7 +175,7 @@ pub async fn list(
             let sql_count = "SELECT COUNT(*) as count FROM sources";
             let count_row = db
                 .query_one_raw(Statement::from_string(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql_count.to_owned(),
                 ))
                 .await?
@@ -184,11 +186,11 @@ pub async fn list(
                 SELECT s.id, s.url, s.title, s.notes, s.source_type
                 FROM sources s
                 ORDER BY s.id ASC
-                LIMIT ?1 OFFSET ?2
+                LIMIT $1 OFFSET $2
             "#;
             let rows = db
                 .query_all_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
+                    DatabaseBackend::Postgres,
                     sql,
                     [limit.into(), offset.into()],
                 ))
@@ -217,13 +219,13 @@ pub async fn list_for_formulation(
         SELECT s.id, s.url, s.title, COALESCE(fs.notes, s.notes) as notes, s.source_type
         FROM sources s
         JOIN formulation_sources fs ON fs.source_id = s.id
-        WHERE fs.formulation_id = ?1
+        WHERE fs.formulation_id = $1
         ORDER BY s.id ASC
     "#;
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [formulation_id.into()],
         ))
@@ -248,7 +250,7 @@ pub async fn list_for_formulations(
     }
 
     let placeholders = (1..=formulation_ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let values = formulation_ids
@@ -271,7 +273,7 @@ pub async fn list_for_formulations(
 
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))

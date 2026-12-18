@@ -22,7 +22,7 @@ pub async fn list(db: &DatabaseConnection, locale: &str) -> Result<Vec<CategoryR
                     SELECT cl.name
                     FROM category_locales cl
                     WHERE cl.category_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -34,7 +34,7 @@ pub async fn list(db: &DatabaseConnection, locale: &str) -> Result<Vec<CategoryR
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into()],
         ))

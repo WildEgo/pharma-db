@@ -16,7 +16,7 @@ use sea_orm::DatabaseConnection;
 use serde_json::Value;
 
 async fn spawn_test_server() -> (String, DatabaseConnection) {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
     let app = pharma_db::app::router(Arc::new(pharma_db::app::AppState::new(db.clone())));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

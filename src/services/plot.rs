@@ -526,7 +526,7 @@ async fn get_formulation_rows(
     }
 
     let placeholders = (2..=formulation_ids.len() + 1)
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let mut values = Vec::with_capacity(formulation_ids.len() + 1);
@@ -541,7 +541,7 @@ async fn get_formulation_rows(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -551,7 +551,7 @@ async fn get_formulation_rows(
                     SELECT fl.name
                     FROM formulation_locales fl
                     WHERE fl.formulation_id = f.id
-                    ORDER BY CASE WHEN fl.locale = ?1 THEN 0 ELSE 1 END, fl.id ASC
+                    ORDER BY CASE WHEN fl.locale = $1 THEN 0 ELSE 1 END, fl.id ASC
                     LIMIT 1
                 ),
                 f.name
@@ -568,7 +568,7 @@ async fn get_formulation_rows(
 
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))

@@ -16,7 +16,7 @@ pub async fn list(db: &DatabaseConnection) -> Result<Vec<ModelResponse>, DbErr> 
     let sql = "SELECT id, name, description, parameters FROM models ORDER BY id ASC";
     let rows = db
         .query_all_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql.to_owned(),
         ))
         .await?;

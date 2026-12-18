@@ -59,7 +59,7 @@ fn empty_compound_query() -> CompoundQueryParams {
 
 #[tokio::test]
 async fn compound_and_formulation_crud() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let created = compounds::create(&db, "en", new_compound("testosterone-cypionate"))
         .await
@@ -262,7 +262,7 @@ async fn compound_and_formulation_crud() {
 
 #[tokio::test]
 async fn display_unit_round_trip() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let created = compounds::create(
         &db,
@@ -300,7 +300,7 @@ async fn display_unit_round_trip() {
 
 #[tokio::test]
 async fn mutations_validate_payloads() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     compounds::create(&db, "en", new_compound("duplicate-slug"))
         .await

@@ -713,7 +713,6 @@ pub async fn run() -> Result<()> {
     db_common::logging::init("pharma_db");
 
     let db = database::connect().await?;
-    db_common::database::spawn_analyze_if_needed(db.clone());
     let app = router(Arc::new(AppState::new(db)));
 
     db_common::server::serve(app, 8083).await?;

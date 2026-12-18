@@ -52,7 +52,7 @@ pub async fn get_by_id(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -62,7 +62,7 @@ pub async fn get_by_id(
                     SELECT cat_l.name
                     FROM category_locales cat_l
                     WHERE cat_l.category_id = cat.id
-                    ORDER BY CASE WHEN cat_l.locale = ?1 THEN 0 ELSE 1 END, cat_l.id ASC
+                    ORDER BY CASE WHEN cat_l.locale = $1 THEN 0 ELSE 1 END, cat_l.id ASC
                     LIMIT 1
                 ),
                 cat.slug
@@ -72,7 +72,7 @@ pub async fn get_by_id(
                     SELECT fl.name
                     FROM formulation_locales fl
                     WHERE fl.formulation_id = f.id
-                    ORDER BY CASE WHEN fl.locale = ?1 THEN 0 ELSE 1 END, fl.id ASC
+                    ORDER BY CASE WHEN fl.locale = $1 THEN 0 ELSE 1 END, fl.id ASC
                     LIMIT 1
                 ),
                 f.name
@@ -88,13 +88,13 @@ pub async fn get_by_id(
         FROM formulations f
         JOIN compounds c ON c.id = f.compound_id
         JOIN categories cat ON cat.id = c.category_id
-        WHERE f.id = ?2
+        WHERE f.id = $2
         LIMIT 1
     "#;
 
     let row_opt = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into(), id.into()],
         ))
@@ -129,7 +129,7 @@ pub async fn list_for_compound(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -139,7 +139,7 @@ pub async fn list_for_compound(
                     SELECT cat_l.name
                     FROM category_locales cat_l
                     WHERE cat_l.category_id = cat.id
-                    ORDER BY CASE WHEN cat_l.locale = ?1 THEN 0 ELSE 1 END, cat_l.id ASC
+                    ORDER BY CASE WHEN cat_l.locale = $1 THEN 0 ELSE 1 END, cat_l.id ASC
                     LIMIT 1
                 ),
                 cat.slug
@@ -149,7 +149,7 @@ pub async fn list_for_compound(
                     SELECT fl.name
                     FROM formulation_locales fl
                     WHERE fl.formulation_id = f.id
-                    ORDER BY CASE WHEN fl.locale = ?1 THEN 0 ELSE 1 END, fl.id ASC
+                    ORDER BY CASE WHEN fl.locale = $1 THEN 0 ELSE 1 END, fl.id ASC
                     LIMIT 1
                 ),
                 f.name
@@ -164,13 +164,13 @@ pub async fn list_for_compound(
         FROM formulations f
         JOIN compounds c ON c.id = f.compound_id
         JOIN categories cat ON cat.id = c.category_id
-        WHERE f.compound_id = ?2
+        WHERE f.compound_id = $2
         ORDER BY f.id ASC
     "#;
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into(), compound_id.into()],
         ))
@@ -220,43 +220,52 @@ pub async fn list(
     };
 
     let match_join = if let Some(ref expr) = fts_match {
+        let escaped = expr.replace('\'', "''");
         format!(
             "JOIN (
                 SELECT fl.formulation_id
                 FROM formulation_locales fl
-                JOIN formulation_locales_fts fts ON fts.rowid = fl.id
-                WHERE formulation_locales_fts MATCH '{0}'
+                WHERE to_tsvector('simple', immutable_unaccent(fl.name)) @@ to_tsquery('simple', immutable_unaccent('{escaped}'))
                 UNION
                 SELECT f.id as formulation_id
                 FROM formulations f
                 JOIN compound_locales cl ON cl.compound_id = f.compound_id
-                JOIN compound_locales_fts fts ON fts.rowid = cl.id
-                WHERE compound_locales_fts MATCH '{0}'
+                WHERE to_tsvector('simple', immutable_unaccent(cl.name)) @@ to_tsquery('simple', immutable_unaccent('{escaped}'))
             ) matched ON matched.formulation_id = f.id",
-            expr.replace('\'', "''")
         )
     } else {
         "".to_string()
     };
 
     // Filters are bound, never spliced into the SQL. The page query already
-    // uses ?1..?3 for locale/limit/offset, so filters start at ?4.
-    let mut filters: Vec<String> = Vec::new();
+    // uses $1..$3 for locale/limit/offset, so filters start at $4, while the
+    // fallback count query starts at $1.
+    let mut count_filters: Vec<String> = Vec::new();
+    let mut select_filters: Vec<String> = Vec::new();
     let mut filter_values: Vec<Value> = Vec::new();
     let mut bind = |clause: &str, value: Value| {
         filter_values.push(value);
-        let placeholder = format!("?{}", filter_values.len() + 3);
-        filters.push(clause.replace("{}", &placeholder));
+        let count_placeholder = format!("${}", filter_values.len());
+        let select_placeholder = format!("${}", filter_values.len() + 3);
+        count_filters.push(clause.replace("{}", &count_placeholder));
+        select_filters.push(clause.replace("{}", &select_placeholder));
     };
 
     if let Some(c_id) = params.compound_id {
         bind("f.compound_id = {}", c_id.into());
     }
     if let Some(ref cat) = params.category {
-        bind("(cat.slug = {} OR cat.id = {})", cat.as_str().into());
+        if let Ok(cat_id) = cat.trim().parse::<i64>() {
+            bind("cat.id = {}", cat_id.into());
+        } else {
+            bind(
+                "(cat.slug = {} OR LOWER(cat.slug) = LOWER({}))",
+                cat.as_str().into(),
+            );
+        }
     }
     if let Some(ref m) = params.model {
-        bind("f.model_name LIKE {}", format!("%{}%", m.trim()).into());
+        bind("f.model_name ILIKE {}", format!("%{}%", m.trim()).into());
     }
     if let Some(hl_min) = params.half_life_gte {
         bind("f.half_life_days >= {}", hl_min.into());
@@ -271,10 +280,15 @@ pub async fn list(
         bind("f.bioavailability <= {}", bio_max.into());
     }
 
-    let where_clause = if filters.is_empty() {
+    let count_where = if count_filters.is_empty() {
         "".to_string()
     } else {
-        format!("AND {}", filters.join(" AND "))
+        format!("AND {}", count_filters.join(" AND "))
+    };
+    let select_where = if select_filters.is_empty() {
+        "".to_string()
+    } else {
+        format!("AND {}", select_filters.join(" AND "))
     };
 
     let count_sql = format!(
@@ -283,7 +297,7 @@ pub async fn list(
          JOIN compounds c ON c.id = f.compound_id
          JOIN categories cat ON cat.id = c.category_id
          {match_join}
-         WHERE 1=1 {where_clause}"
+         WHERE 1=1 {count_where}"
     );
 
     let select_sql = format!(
@@ -295,7 +309,7 @@ pub async fn list(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -305,7 +319,7 @@ pub async fn list(
                     SELECT cat_l.name
                     FROM category_locales cat_l
                     WHERE cat_l.category_id = cat.id
-                    ORDER BY CASE WHEN cat_l.locale = ?1 THEN 0 ELSE 1 END, cat_l.id ASC
+                    ORDER BY CASE WHEN cat_l.locale = $1 THEN 0 ELSE 1 END, cat_l.id ASC
                     LIMIT 1
                 ),
                 cat.slug
@@ -315,7 +329,7 @@ pub async fn list(
                     SELECT fl.name
                     FROM formulation_locales fl
                     WHERE fl.formulation_id = f.id
-                    ORDER BY CASE WHEN fl.locale = ?1 THEN 0 ELSE 1 END, fl.id ASC
+                    ORDER BY CASE WHEN fl.locale = $1 THEN 0 ELSE 1 END, fl.id ASC
                     LIMIT 1
                 ),
                 f.name
@@ -331,9 +345,9 @@ pub async fn list(
         JOIN compounds c ON c.id = f.compound_id
         JOIN categories cat ON cat.id = c.category_id
         {match_join}
-        WHERE 1=1 {where_clause}
+        WHERE 1=1 {select_where}
         ORDER BY {order_sql}
-        LIMIT ?2 OFFSET ?3"
+        LIMIT $2 OFFSET $3"
     );
 
     let mut select_values: Vec<Value> = vec![locale.into(), limit.into(), offset.into()];
@@ -341,7 +355,7 @@ pub async fn list(
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             select_sql,
             select_values,
         ))
@@ -361,7 +375,7 @@ pub async fn list(
         Some(total) => total,
         None => db
             .query_one_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 count_sql,
                 filter_values,
             ))
@@ -406,7 +420,7 @@ async fn attach_formulation_names(
     }
 
     let placeholders = (1..=ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let sql = format!(
@@ -422,7 +436,7 @@ async fn attach_formulation_names(
         std::collections::BTreeMap::new();
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -478,12 +492,13 @@ pub async fn create(
     }
 
     let inserted = tx
-        .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
             "INSERT INTO formulations
                 (compound_id, name, half_life_days, cmax, tmax, bioavailability,
                  model_name, model_version, multiplier_used, data_quality, notes)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+             RETURNING id",
             [
                 req.compound_id.into(),
                 names.first().map(|(_, text)| text.clone()).into(),
@@ -498,8 +513,9 @@ pub async fn create(
                 notes.into(),
             ],
         ))
-        .await?;
-    let id = inserted.last_insert_id() as i64;
+        .await?
+        .ok_or_else(|| DbErr::Custom("INSERT formulations did not return id".into()))?;
+    let id: i64 = inserted.try_get("", "id")?;
 
     for (name_locale, name) in &names {
         upsert_locale(&tx, id, name_locale, name).await?;
@@ -585,7 +601,7 @@ pub async fn update(
     push_set(&mut sets, &mut values, "notes", notes);
     if let Some(data_quality) = data_quality {
         values.push(data_quality.into());
-        sets.push(format!("data_quality = ?{}", values.len()));
+        sets.push(format!("data_quality = ${}", values.len()));
     }
 
     let tx = db.begin().await?;
@@ -593,12 +609,12 @@ pub async fn update(
     if !sets.is_empty() {
         values.push(id.into());
         let sql = format!(
-            "UPDATE formulations SET {} WHERE id = ?{}",
+            "UPDATE formulations SET {} WHERE id = ${}",
             sets.join(", "),
             values.len()
         );
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -621,8 +637,8 @@ pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationErro
 
     let deleted = tx
         .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM formulations WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM formulations WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -708,7 +724,7 @@ fn push_set<T: Into<Value>>(
         Some(None) => sets.push(format!("{column} = NULL")),
         Some(Some(value)) => {
             values.push(value.into());
-            sets.push(format!("{column} = ?{}", values.len()));
+            sets.push(format!("{column} = ${}", values.len()));
         }
     }
 }
@@ -721,8 +737,8 @@ pub async fn exists(db: &DatabaseConnection, id: i64) -> Result<bool, DbErr> {
 async fn formulation_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<bool, DbErr> {
     let row = conn
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM formulations WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT 1 FROM formulations WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -732,8 +748,8 @@ async fn formulation_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<boo
 async fn compound_exists<C: ConnectionTrait>(conn: &C, id: i64) -> Result<bool, DbErr> {
     let row = conn
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM compounds WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT 1 FROM compounds WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -747,8 +763,8 @@ async fn upsert_locale<C: ConnectionTrait>(
     name: &str,
 ) -> Result<(), DbErr> {
     conn.execute_raw(Statement::from_sql_and_values(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO formulation_locales (formulation_id, locale, name) VALUES (?1, ?2, ?3)
+        DatabaseBackend::Postgres,
+        "INSERT INTO formulation_locales (formulation_id, locale, name) VALUES ($1, $2, $3)
          ON CONFLICT(formulation_id, locale) DO UPDATE SET name = excluded.name",
         [formulation_id.into(), locale.into(), name.into()],
     ))

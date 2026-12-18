@@ -28,9 +28,7 @@ impl<S: tracing::Subscriber> Layer<S> for QueryCounter {
 }
 
 async fn spawn_test_server() -> (String, DatabaseConnection) {
-    let db = database::connect_with_url_logging("sqlite::memory:")
-        .await
-        .unwrap();
+    let db = database::connect_test_db(true).await.unwrap();
     let app = pharma_db::app::router(std::sync::Arc::new(pharma_db::app::AppState::new(
         db.clone(),
     )));

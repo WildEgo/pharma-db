@@ -72,13 +72,15 @@ pub async fn list(
 
     // Build query CTE
     let (match_join, match_where) = if let Some(ref expr) = fts_match {
+        let escaped = expr.replace('\'', "''");
         let snippet = format!(
             "JOIN (
-                SELECT compound_id FROM compound_locales cl JOIN compound_locales_fts fts ON fts.rowid = cl.id WHERE compound_locales_fts MATCH '{0}'
+                SELECT cl.compound_id FROM compound_locales cl
+                WHERE to_tsvector('simple', immutable_unaccent(cl.name)) @@ to_tsquery('simple', immutable_unaccent('{escaped}'))
                 UNION
-                SELECT compound_id FROM compound_aliases ca JOIN compound_aliases_fts fts ON fts.rowid = ca.id WHERE compound_aliases_fts MATCH '{0}'
+                SELECT ca.compound_id FROM compound_aliases ca
+                WHERE to_tsvector('simple', immutable_unaccent(ca.alias)) @@ to_tsquery('simple', immutable_unaccent('{escaped}'))
             ) matched ON matched.compound_id = c.id",
-            expr.replace('\'', "''")
         );
         (snippet, "")
     } else {
@@ -86,13 +88,18 @@ pub async fn list(
     };
 
     // The category filter is bound, never spliced: the count query numbers it
-    // from ?1, the page query after its locale/limit/offset (?4).
-    let (count_cat_filter, select_cat_filter) = match params.category.as_deref() {
-        Some(_) => (
-            "AND (cat.slug = ?1 OR LOWER(cat.slug) = LOWER(?1) OR cat.id = ?1)",
-            "AND (cat.slug = ?4 OR LOWER(cat.slug) = LOWER(?4) OR cat.id = ?4)",
+    // from $1, the page query after its locale/limit/offset ($4).
+    let parsed_cat_id = params
+        .category
+        .as_deref()
+        .and_then(|cat| cat.trim().parse::<i64>().ok());
+    let (count_cat_filter, select_cat_filter) = match (&params.category, parsed_cat_id) {
+        (Some(_), Some(_)) => ("AND cat.id = $1", "AND cat.id = $4"),
+        (Some(_), None) => (
+            "AND (cat.slug = $1 OR LOWER(cat.slug) = LOWER($1))",
+            "AND (cat.slug = $4 OR LOWER(cat.slug) = LOWER($4))",
         ),
-        None => ("", ""),
+        (None, _) => ("", ""),
     };
 
     let count_sql = format!(
@@ -112,7 +119,7 @@ pub async fn list(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -122,7 +129,7 @@ pub async fn list(
                     SELECT cat_l.name
                     FROM category_locales cat_l
                     WHERE cat_l.category_id = cat.id
-                    ORDER BY CASE WHEN cat_l.locale = ?1 THEN 0 ELSE 1 END, cat_l.id ASC
+                    ORDER BY CASE WHEN cat_l.locale = $1 THEN 0 ELSE 1 END, cat_l.id ASC
                     LIMIT 1
                 ),
                 cat.slug
@@ -136,17 +143,19 @@ pub async fn list(
         {match_join}
         WHERE 1=1 {match_where} {select_cat_filter}
         ORDER BY {order_sql}
-        LIMIT ?2 OFFSET ?3"
+        LIMIT $2 OFFSET $3"
     );
 
     let mut select_values: Vec<Value> = vec![locale.into(), limit.into(), offset.into()];
-    if let Some(cat) = params.category.as_deref() {
+    if let Some(cat_id) = parsed_cat_id {
+        select_values.push(cat_id.into());
+    } else if let Some(cat) = params.category.as_deref() {
         select_values.push(cat.into());
     }
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             select_sql,
             select_values,
         ))
@@ -167,13 +176,17 @@ pub async fn list(
     let total = match total {
         Some(total) => total,
         None => {
-            let count_values: Vec<Value> = params
-                .category
-                .iter()
-                .map(|cat| cat.as_str().into())
-                .collect();
+            let count_values: Vec<Value> = if let Some(cat_id) = parsed_cat_id {
+                vec![cat_id.into()]
+            } else {
+                params
+                    .category
+                    .iter()
+                    .map(|cat| cat.as_str().into())
+                    .collect()
+            };
             db.query_one_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 count_sql,
                 count_values,
             ))
@@ -188,7 +201,7 @@ pub async fn list(
         std::collections::HashMap::new();
     if !compound_ids.is_empty() {
         let placeholders = (1..=compound_ids.len())
-            .map(|index| format!("?{index}"))
+            .map(|index| format!("${index}"))
             .collect::<Vec<_>>()
             .join(", ");
         let aliases_sql = format!(
@@ -200,7 +213,7 @@ pub async fn list(
             .collect::<Vec<_>>();
         let a_rows = db
             .query_all_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 aliases_sql,
                 alias_values,
             ))
@@ -254,7 +267,7 @@ async fn compound_name_translations(
     }
 
     let placeholders = (1..=ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let sql = format!(
@@ -270,7 +283,7 @@ async fn compound_name_translations(
         std::collections::BTreeMap::new();
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -298,8 +311,8 @@ pub async fn get_by_id(
         .then(|| id_or_slug.parse::<i64>().ok())
         .flatten();
     let (where_clause, id_value) = match numeric_id {
-        Some(id) => ("c.id = ?2", Value::from(id)),
-        None => ("c.slug = ?2", Value::from(id_or_slug)),
+        Some(id) => ("c.id = $2", Value::from(id)),
+        None => ("c.slug = $2", Value::from(id_or_slug)),
     };
 
     let sql = format!(
@@ -311,7 +324,7 @@ pub async fn get_by_id(
                     SELECT cl.name
                     FROM compound_locales cl
                     WHERE cl.compound_id = c.id
-                    ORDER BY CASE WHEN cl.locale = ?1 THEN 0 ELSE 1 END, cl.id ASC
+                    ORDER BY CASE WHEN cl.locale = $1 THEN 0 ELSE 1 END, cl.id ASC
                     LIMIT 1
                 ),
                 c.slug
@@ -321,7 +334,7 @@ pub async fn get_by_id(
                     SELECT cat_l.name
                     FROM category_locales cat_l
                     WHERE cat_l.category_id = cat.id
-                    ORDER BY CASE WHEN cat_l.locale = ?1 THEN 0 ELSE 1 END, cat_l.id ASC
+                    ORDER BY CASE WHEN cat_l.locale = $1 THEN 0 ELSE 1 END, cat_l.id ASC
                     LIMIT 1
                 ),
                 cat.slug
@@ -337,7 +350,7 @@ pub async fn get_by_id(
 
     let row_opt = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into(), id_value],
         ))
@@ -350,10 +363,10 @@ pub async fn get_by_id(
     let c = CompoundRow::from_query_result(&row, "")?;
 
     // Fetch aliases
-    let aliases_sql = "SELECT alias FROM compound_aliases WHERE compound_id = ?1 ORDER BY id ASC";
+    let aliases_sql = "SELECT alias FROM compound_aliases WHERE compound_id = $1 ORDER BY id ASC";
     let alias_rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             aliases_sql,
             [c.id.into()],
         ))
@@ -371,7 +384,7 @@ pub async fn get_by_id(
                     SELECT fl.name
                     FROM formulation_locales fl
                     WHERE fl.formulation_id = f.id
-                    ORDER BY CASE WHEN fl.locale = ?1 THEN 0 ELSE 1 END, fl.id ASC
+                    ORDER BY CASE WHEN fl.locale = $1 THEN 0 ELSE 1 END, fl.id ASC
                     LIMIT 1
                 ),
                 f.name
@@ -383,12 +396,12 @@ pub async fn get_by_id(
             f.model_name,
             f.data_quality
         FROM formulations f
-        WHERE f.compound_id = ?2
+        WHERE f.compound_id = $2
         ORDER BY f.id ASC";
 
     let form_rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             form_sql,
             [locale.into(), c.id.into()],
         ))
@@ -455,10 +468,11 @@ pub async fn create(
     }
 
     let inserted = tx
-        .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
             "INSERT INTO compounds (category_id, slug, display_unit, display_unit_ratio)
-             VALUES (?1, ?2, ?3, ?4)",
+             VALUES ($1, $2, $3, $4)
+             RETURNING id",
             [
                 req.category_id.into(),
                 slug.into(),
@@ -466,8 +480,9 @@ pub async fn create(
                 display.as_ref().map(|(_, ratio)| *ratio).into(),
             ],
         ))
-        .await?;
-    let id = inserted.last_insert_id() as i64;
+        .await?
+        .ok_or_else(|| DbErr::Custom("INSERT compounds did not return id".into()))?;
+    let id: i64 = inserted.try_get("", "id")?;
 
     for (name_locale, name) in &names {
         upsert_locale(&tx, id, name_locale, name).await?;
@@ -531,8 +546,8 @@ pub async fn update(
     }
 
     tx.execute_raw(Statement::from_sql_and_values(
-        DatabaseBackend::Sqlite,
-        "UPDATE compounds SET slug = COALESCE(?1, slug), category_id = COALESCE(?2, category_id) WHERE id = ?3",
+        DatabaseBackend::Postgres,
+        "UPDATE compounds SET slug = COALESCE($1, slug), category_id = COALESCE($2, category_id) WHERE id = $3",
         [slug.into(), req.category_id.into(), id.into()],
     ))
     .await?;
@@ -540,24 +555,24 @@ pub async fn update(
     match display {
         Some(DisplayUpdate::Clear) => {
             tx.execute_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "UPDATE compounds SET display_unit = NULL, display_unit_ratio = NULL WHERE id = ?1",
+                DatabaseBackend::Postgres,
+                "UPDATE compounds SET display_unit = NULL, display_unit_ratio = NULL WHERE id = $1",
                 [id.into()],
             ))
             .await?;
         }
         Some(DisplayUpdate::Set(unit, ratio)) => {
             tx.execute_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "UPDATE compounds SET display_unit = ?1, display_unit_ratio = ?2 WHERE id = ?3",
+                DatabaseBackend::Postgres,
+                "UPDATE compounds SET display_unit = $1, display_unit_ratio = $2 WHERE id = $3",
                 [unit.into(), ratio.into(), id.into()],
             ))
             .await?;
         }
         Some(DisplayUpdate::Ratio(ratio)) => {
             tx.execute_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "UPDATE compounds SET display_unit_ratio = ?1 WHERE id = ?2",
+                DatabaseBackend::Postgres,
+                "UPDATE compounds SET display_unit_ratio = $1 WHERE id = $2",
                 [ratio.into(), id.into()],
             ))
             .await?;
@@ -570,8 +585,8 @@ pub async fn update(
     }
     if let Some(aliases) = &aliases {
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM compound_aliases WHERE compound_id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM compound_aliases WHERE compound_id = $1",
             [id.into()],
         ))
         .await?;
@@ -594,8 +609,8 @@ pub async fn delete(db: &DatabaseConnection, id_or_slug: &str) -> Result<(), Mut
 
     let deleted = tx
         .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM compounds WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM compounds WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -617,15 +632,15 @@ async fn resolve_id(db: &DatabaseConnection, id_or_slug: &str) -> Result<Option<
     let row = if !id_or_slug.is_empty() && id_or_slug.chars().all(|c| c.is_ascii_digit()) {
         let id: i64 = id_or_slug.parse().unwrap_or_default();
         db.query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT id FROM compounds WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT id FROM compounds WHERE id = $1",
             [id.into()],
         ))
         .await?
     } else {
         db.query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT id FROM compounds WHERE slug = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT id FROM compounds WHERE slug = $1",
             [id_or_slug.into()],
         ))
         .await?
@@ -637,8 +652,8 @@ async fn resolve_id(db: &DatabaseConnection, id_or_slug: &str) -> Result<Option<
 async fn category_exists<C: ConnectionTrait>(conn: &C, category_id: i64) -> Result<bool, DbErr> {
     let row = conn
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM categories WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT 1 FROM categories WHERE id = $1",
             [category_id.into()],
         ))
         .await?;
@@ -652,8 +667,8 @@ async fn slug_exists<C: ConnectionTrait>(
 ) -> Result<bool, DbErr> {
     let row = conn
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM compounds WHERE slug = ?1 AND id != COALESCE(?2, -1)",
+            DatabaseBackend::Postgres,
+            "SELECT 1 FROM compounds WHERE slug = $1 AND id != COALESCE($2, -1)",
             [slug.into(), exclude_id.into()],
         ))
         .await?;
@@ -667,8 +682,8 @@ async fn upsert_locale<C: ConnectionTrait>(
     name: &str,
 ) -> Result<(), DbErr> {
     conn.execute_raw(Statement::from_sql_and_values(
-        DatabaseBackend::Sqlite,
-        "INSERT INTO compound_locales (compound_id, locale, name) VALUES (?1, ?2, ?3)
+        DatabaseBackend::Postgres,
+        "INSERT INTO compound_locales (compound_id, locale, name) VALUES ($1, $2, $3)
          ON CONFLICT(compound_id, locale) DO UPDATE SET name = excluded.name",
         [compound_id.into(), locale.into(), name.into()],
     ))
@@ -683,8 +698,8 @@ async fn insert_aliases<C: ConnectionTrait>(
 ) -> Result<(), DbErr> {
     for alias in aliases {
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "INSERT INTO compound_aliases (compound_id, alias) VALUES (?1, ?2)",
+            DatabaseBackend::Postgres,
+            "INSERT INTO compound_aliases (compound_id, alias) VALUES ($1, $2)",
             [compound_id.into(), alias.clone().into()],
         ))
         .await?;
