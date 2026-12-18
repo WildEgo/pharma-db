@@ -78,7 +78,7 @@ pub async fn get_by_id(
                 f.name
             ) AS formulation_name,
             f.half_life_days,
-            f.cmax,
+            f.c_max AS cmax,
             f.tmax,
             f.bioavailability,
             f.model_name,
@@ -155,7 +155,7 @@ pub async fn list_for_compound(
                 f.name
             ) AS formulation_name,
             f.half_life_days,
-            f.cmax,
+            f.c_max AS cmax,
             f.tmax,
             f.bioavailability,
             f.model_name,
@@ -207,8 +207,8 @@ pub async fn list(
         (FormulationSortField::Compound, SortOrder::Desc) => "compound_name DESC, f.id ASC",
         (FormulationSortField::HalfLife, SortOrder::Asc) => "f.half_life_days ASC, f.id ASC",
         (FormulationSortField::HalfLife, SortOrder::Desc) => "f.half_life_days DESC, f.id ASC",
-        (FormulationSortField::Cmax, SortOrder::Asc) => "f.cmax ASC, f.id ASC",
-        (FormulationSortField::Cmax, SortOrder::Desc) => "f.cmax DESC, f.id ASC",
+        (FormulationSortField::Cmax, SortOrder::Asc) => "f.c_max ASC, f.id ASC",
+        (FormulationSortField::Cmax, SortOrder::Desc) => "f.c_max DESC, f.id ASC",
         (FormulationSortField::Tmax, SortOrder::Asc) => "f.tmax ASC, f.id ASC",
         (FormulationSortField::Tmax, SortOrder::Desc) => "f.tmax DESC, f.id ASC",
         (FormulationSortField::Bioavailability, SortOrder::Asc) => {
@@ -335,7 +335,7 @@ pub async fn list(
                 f.name
             ) AS formulation_name,
             f.half_life_days,
-            f.cmax,
+            f.c_max AS cmax,
             f.tmax,
             f.bioavailability,
             f.model_name,
@@ -495,7 +495,7 @@ pub async fn create(
         .query_one_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
             "INSERT INTO formulations
-                (compound_id, name, half_life_days, cmax, tmax, bioavailability,
+                (compound_id, name, half_life_days, c_max, tmax, bioavailability,
                  model_name, model_version, multiplier_used, data_quality, notes)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
              RETURNING id",
@@ -587,7 +587,7 @@ pub async fn update(
         names.first().map(|(_, text)| Some(text.clone())),
     );
     push_set(&mut sets, &mut values, "half_life_days", req.half_life_days);
-    push_set(&mut sets, &mut values, "cmax", req.cmax);
+    push_set(&mut sets, &mut values, "c_max", req.cmax);
     push_set(&mut sets, &mut values, "tmax", req.tmax);
     push_set(
         &mut sets,

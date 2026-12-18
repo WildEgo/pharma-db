@@ -339,7 +339,7 @@ pub async fn get_by_id(
                 ),
                 cat.slug
             ) AS category,
-            0 as formulations_count,
+            0::bigint as formulations_count,
             c.display_unit,
             c.display_unit_ratio
         FROM compounds c
@@ -390,7 +390,7 @@ pub async fn get_by_id(
                 f.name
             ) AS name,
             f.half_life_days,
-            f.cmax,
+            f.c_max AS cmax,
             f.tmax,
             f.bioavailability,
             f.model_name,

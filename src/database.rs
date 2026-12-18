@@ -78,54 +78,55 @@ async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnect
 /// Schema migrations, applied in order and recorded in `schema_migrations`.
 /// Each entry is a list of complete statements: they are never split on `;`,
 /// so a comment or a function body containing one cannot break them.
-const MIGRATIONS: &[&[&str]] = &[&[
-    r#"CREATE EXTENSION IF NOT EXISTS unaccent"#,
-    r#"CREATE OR REPLACE FUNCTION immutable_unaccent(text)
+const MIGRATIONS: &[&[&str]] = &[
+    &[
+        r#"CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public"#,
+        r#"CREATE OR REPLACE FUNCTION immutable_unaccent(text)
         RETURNS text AS $$
-            SELECT public.unaccent('public.unaccent', $1);
+            SELECT public.unaccent('public.unaccent'::regdictionary, $1);
         $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT"#,
-    r#"CREATE TABLE IF NOT EXISTS categories (
+        r#"CREATE TABLE IF NOT EXISTS categories (
             id BIGSERIAL PRIMARY KEY,
             slug TEXT NOT NULL UNIQUE
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS category_locales (
+        r#"CREATE TABLE IF NOT EXISTS category_locales (
             id BIGSERIAL PRIMARY KEY,
             category_id BIGINT NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(category_id, locale)
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS compounds (
+        r#"CREATE TABLE IF NOT EXISTS compounds (
             id BIGSERIAL PRIMARY KEY,
             category_id BIGINT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
             slug TEXT NOT NULL UNIQUE,
             display_unit TEXT,
             display_unit_ratio DOUBLE PRECISION
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS compound_locales (
+        r#"CREATE TABLE IF NOT EXISTS compound_locales (
             id BIGSERIAL PRIMARY KEY,
             compound_id BIGINT NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(compound_id, locale)
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS compound_aliases (
+        r#"CREATE TABLE IF NOT EXISTS compound_aliases (
             id BIGSERIAL PRIMARY KEY,
             compound_id BIGINT NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             alias TEXT NOT NULL
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS models (
+        r#"CREATE TABLE IF NOT EXISTS models (
             id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             description TEXT NOT NULL,
             parameters TEXT NOT NULL
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS formulations (
+        r#"CREATE TABLE IF NOT EXISTS formulations (
             id BIGSERIAL PRIMARY KEY,
             compound_id BIGINT NOT NULL REFERENCES compounds(id) ON DELETE CASCADE,
             name TEXT,
             half_life_days DOUBLE PRECISION,
-            cmax DOUBLE PRECISION,
+            c_max DOUBLE PRECISION,
             tmax DOUBLE PRECISION,
             bioavailability DOUBLE PRECISION,
             model_name TEXT,
@@ -134,42 +135,58 @@ const MIGRATIONS: &[&[&str]] = &[&[
             data_quality TEXT NOT NULL DEFAULT 'unverified',
             notes TEXT
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS formulation_locales (
+        r#"CREATE TABLE IF NOT EXISTS formulation_locales (
             id BIGSERIAL PRIMARY KEY,
             formulation_id BIGINT NOT NULL REFERENCES formulations(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(formulation_id, locale)
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS sources (
+        r#"CREATE TABLE IF NOT EXISTS sources (
             id BIGSERIAL PRIMARY KEY,
             url TEXT UNIQUE,
             title TEXT NOT NULL,
             notes TEXT,
             source_type TEXT NOT NULL DEFAULT 'scientific_study'
         )"#,
-    r#"CREATE TABLE IF NOT EXISTS formulation_sources (
+        r#"CREATE TABLE IF NOT EXISTS formulation_sources (
             formulation_id BIGINT NOT NULL REFERENCES formulations(id) ON DELETE CASCADE,
             source_id BIGINT NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
             notes TEXT,
             PRIMARY KEY (formulation_id, source_id)
         )"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_compounds_category ON compounds(category_id)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_compounds_slug ON compounds(slug)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_formulations_compound ON formulations(compound_id)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_formulations_half_life ON formulations(half_life_days)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_category_locales ON category_locales(locale, category_id)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_compound_locales ON compound_locales(locale, compound_id)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_formulation_locales ON formulation_locales(locale, formulation_id)"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_compound_locales_fts
+        r#"CREATE INDEX IF NOT EXISTS idx_compounds_category ON compounds(category_id)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_compounds_slug ON compounds(slug)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_formulations_compound ON formulations(compound_id)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_formulations_half_life ON formulations(half_life_days)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_category_locales ON category_locales(locale, category_id)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_compound_locales ON compound_locales(locale, compound_id)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_formulation_locales ON formulation_locales(locale, formulation_id)"#,
+        r#"CREATE INDEX IF NOT EXISTS idx_compound_locales_fts
         ON compound_locales USING GIN (to_tsvector('simple', immutable_unaccent(name)))"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_compound_aliases_fts
+        r#"CREATE INDEX IF NOT EXISTS idx_compound_aliases_fts
         ON compound_aliases USING GIN (to_tsvector('simple', immutable_unaccent(alias)))"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_formulation_locales_fts
+        r#"CREATE INDEX IF NOT EXISTS idx_formulation_locales_fts
         ON formulation_locales USING GIN (to_tsvector('simple', immutable_unaccent(name)))"#,
-    r#"CREATE INDEX IF NOT EXISTS idx_sources_fts
+        r#"CREATE INDEX IF NOT EXISTS idx_sources_fts
         ON sources USING GIN (to_tsvector('simple', immutable_unaccent(title || ' ' || COALESCE(notes, ''))))"#,
-]];
+    ],
+    &[
+        // `cmax` is a reserved system column name in PostgreSQL, so the column is
+        // `c_max`. Rename it on databases that applied the original schema.
+        r#"DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND table_name = 'formulations'
+                  AND column_name = 'cmax'
+            ) THEN
+                ALTER TABLE formulations RENAME COLUMN cmax TO c_max;
+            END IF;
+        END $$"#,
+    ],
+];
 
 async fn migrate(db: &DatabaseConnection) -> Result<()> {
     db.execute_raw(Statement::from_string(
@@ -199,6 +216,13 @@ async fn migrate(db: &DatabaseConnection) -> Result<()> {
         }
 
         let tx = db.begin().await?;
+        // `CREATE EXTENSION` is database-wide and not safe to run concurrently,
+        // so serialize migrations across processes and test schemas.
+        tx.query_one_raw(Statement::from_string(
+            DatabaseBackend::Postgres,
+            "SELECT pg_advisory_xact_lock(hashtext('pharma-db-migrations'))".to_owned(),
+        ))
+        .await?;
         for statement in *statements {
             tx.execute_raw(Statement::from_string(
                 DatabaseBackend::Postgres,
@@ -426,7 +450,7 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     }
     insert_rows(
         db,
-        "formulations (id, compound_id, name, half_life_days, cmax, tmax, bioavailability, \
+        "formulations (id, compound_id, name, half_life_days, c_max, tmax, bioavailability, \
          model_name, model_version, multiplier_used, data_quality, notes)",
         &formulations,
     )

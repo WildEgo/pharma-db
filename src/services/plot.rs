@@ -557,7 +557,7 @@ async fn get_formulation_rows(
                 f.name
             ) AS formulation_name,
             f.half_life_days,
-            f.cmax,
+            f.c_max AS cmax,
             f.tmax,
             f.bioavailability,
             f.model_name
